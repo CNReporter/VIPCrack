@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LSPosed reads this array as the recommended scope. VIPCrackEntry performs
+         the same exact-match check before dispatching any hook. -->
+    <string-array name="xposed_scope">
+        <item>com.boktime.steamx</item>
+        <item>info.muge.appshare</item>
+        <item>com.Lwely.vip</item>
+        <item>com.njh.biubiu</item>
+        <item>com.heytap.health</item>
+    </string-array>
+</resources>

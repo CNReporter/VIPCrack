@@ -1,0 +1,36 @@
+package com.fuck.vipcrack.module;
+
+import com.fuck.vipcrack.core.HookLog;
+
+import de.robv.android.xposed.callbacks.XC_LoadPackage;
+
+/**
+ * YunGuaKa (com.boktime.steamx) local credit-display hook.
+ *
+ * <p>The actual patch lives in the bundled arm64 native library
+ * {@code libyunguakacrack.so}. The library waits for {@code libapp.so} to be
+ * mapped, verifies the known RxInt setter prologue and installs the inline
+ * trampoline. It only changes the locally displayed credit value; requests to
+ * the remote redeem service are untouched.</p>
+ */
+public final class YunGuaKaHook {
+
+    public static final String PACKAGE = "com.boktime.steamx";
+
+    private static final String SCOPE = "YunGuaKa";
+    private static final String NATIVE_LIBRARY = "yunguakacrack";
+
+    private YunGuaKaHook() {
+    }
+
+    public static void install(XC_LoadPackage.LoadPackageParam loadPackageParam) {
+        try {
+            // LSPosed resolves the module APK's native library directory for the
+            // module class loader. Only arm64-v8a is packaged.
+            System.loadLibrary(NATIVE_LIBRARY);
+            HookLog.info(SCOPE, "native hook requested in " + loadPackageParam.processName);
+        } catch (Throwable error) {
+            HookLog.error(SCOPE, "native library load failed (arm64-v8a is required)", error);
+        }
+    }
+}

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VIPCrack</string>
+    <string name="xposed_description">统一本地解锁：云挂卡、AppShare、NewHook、OPPO 健康（仅限声明作用域）</string>
+
+    <string name="ui_eyebrow">LSPOSED · LOCAL MODULE</string>
+    <string name="ui_version">v%1$s  ·  Android 8.1+  ·  arm64-v8a 原生 + Java</string>
+    <string name="ui_hero_subtitle">一个入口，四套本地能力。\n作用域严格限定在以下 5 个包名，不向其他应用注入。</string>
+
+    <string name="ui_section_modules">模块作用域</string>
+    <string name="ui_badge_native">NATIVE</string>
+    <string name="ui_badge_java">JAVA</string>
+
+    <string name="module_ygk_number">01</string>
+    <string name="module_ygk_name">云挂卡</string>
+    <string name="module_ygk_package">com.boktime.steamx</string>
+    <string name="module_ygk_desc">本地积分显示 Hook（999999），仅在 arm64-v8a 上加载原生库；不修改服务端兑换请求。</string>
+
+    <string name="module_appshare_number">02</string>
+    <string name="module_appshare_name">AppShare</string>
+    <string name="module_appshare_package">info.muge.appshare</string>
+    <string name="module_appshare_desc">客户端会员状态、体检雷达、归档概览、推送权益与广告冷却。适配 6.0.1.beta.1（426）。</string>
+
+    <string name="module_newhook_number">03</string>
+    <string name="module_newhook_name">NewHook</string>
+    <string name="module_newhook_package">com.Lwely.vip · com.njh.biubiu</string>
+    <string name="module_newhook_desc">NewHook 管理器授权状态、会员卡文案与嵌入宿主的模块类加载器适配。兼容 3.1.8 / 3.1.2。</string>
+
+    <string name="module_oppo_number">04</string>
+    <string name="module_oppo_name">OPPO 健康</string>
+    <string name="module_oppo_package">com.heytap.health</string>
+    <string name="module_oppo_desc">付费表盘本地解锁（pay=2）与可选设备型号 / 请求头伪装。适配 6.13.2。</string>
+
+    <string name="ui_section_usage">使用步骤</string>
+    <string name="ui_step_1_number">01</string>
+    <string name="ui_step_1">在 LSPosed 中启用 VIPCrack，并确认作用域已勾选上方 5 个包名。</string>
+    <string name="ui_step_2_number">02</string>
+    <string name="ui_step_2">首次启用后强制停止目标应用并重新打开；若模块列表仍提示未激活，重启设备。</string>
+    <string name="ui_step_3_number">03</string>
+    <string name="ui_step_3">日志统一使用 tag VIPCrack：adb logcat -s VIPCrack，或在 LSPosed 日志中搜索 VIPCrack。</string>
+
+    <string name="ui_notice_title">使用前须知</string>
+    <string name="ui_notice_body">本模块只重写客户端本地状态，不代表服务端权益。目标应用升级后，混淆类名或原生偏移可能变化，未命中时会安全跳过并写入日志。OPPO 健康首次运行会写入默认模型伪装配置；在应用私有目录的 files/heytap_fuck_headers.txt 中设置 enabled=false 可单独关闭伪装，表盘解锁不受影响。</string>
+
+    <string name="ui_footer">VIPCrack  ·  MIT License  ·  仅供学习与本地研究</string>
+</resources>

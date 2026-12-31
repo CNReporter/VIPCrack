@@ -1,0 +1,5 @@
+# Optional: copy to local.properties when ANDROID_HOME / ANDROID_SDK_ROOT is not set.
+# local.properties is machine-specific and must never be committed.
+# Windows example: sdk.dir=D\:\\Programs\\Android\\Sdk
+# macOS / Linux example: sdk.dir=/home/me/Android/Sdk
+sdk.dir=/absolute/path/to/Android/Sdk
