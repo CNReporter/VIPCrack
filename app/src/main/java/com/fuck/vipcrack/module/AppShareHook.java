@@ -7,8 +7,8 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
+import com.fuck.vipcrack.core.compat.XC_MethodHook;
+import com.fuck.vipcrack.core.compat.XposedBridge;
 
 /**
  * AppShare (info.muge.appshare) local VIP enabler.

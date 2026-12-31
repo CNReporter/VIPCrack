@@ -1,6 +1,8 @@
 package com.fuck.vipcrack.ui;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.graphics.Typeface;
@@ -11,15 +13,18 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.fuck.vipcrack.R;
 
 /**
- * Small, dependency-free information screen. The module has no switchable
- * runtime options: enable it and its scope in LSPosed, then open the target app.
+ * Small, dependency-free control and information screen. The only user-facing
+ * runtime option is hiding or restoring the launcher icon; Hook adapters remain
+ * declaratively configured.
  */
 public final class MainActivity extends Activity {
 
@@ -36,6 +41,11 @@ public final class MainActivity extends Activity {
 
     private static final int MATCH_PARENT = ViewGroup.LayoutParams.MATCH_PARENT;
     private static final int WRAP_CONTENT = ViewGroup.LayoutParams.WRAP_CONTENT;
+    private static final int REQUEST_NOTIFICATION_PERMISSION = 1001;
+
+    private Button launcherToggleButton;
+    private TextView launcherStatus;
+    private boolean pendingLauncherHide;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,6 +66,8 @@ public final class MainActivity extends Activity {
         applySystemBarInsets(scroll);
 
         addHeader(content);
+        addSectionTitle(content, R.string.ui_section_launcher, 30f);
+        addLauncherCard(content);
         addSectionTitle(content, R.string.ui_section_modules, 30f);
         addModuleCard(content, R.string.module_ygk_number, R.string.module_ygk_name,
                 R.string.ui_badge_native, COLOR_CYAN,
@@ -78,11 +90,127 @@ public final class MainActivity extends Activity {
         addFooter(content);
 
         setContentView(scroll);
+        refreshLauncherUi();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (launcherToggleButton != null) {
+            refreshLauncherUi();
+        }
     }
 
     // ------------------------------------------------------------------
     // Sections
     // ------------------------------------------------------------------
+
+    private void addLauncherCard(LinearLayout parent) {
+        final LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(18), dp(16), dp(18), dp(18));
+        card.setBackground(rounded(COLOR_SURFACE, 18f, COLOR_STROKE));
+        card.setElevation(dp(2));
+
+        final TextView title = text(getString(R.string.ui_launcher_title), 16f,
+                COLOR_TEXT_PRIMARY, true, "sans-serif");
+        card.addView(title, wrapParams());
+
+        final TextView description = text(getString(R.string.ui_launcher_desc), 13f,
+                COLOR_TEXT_SECONDARY, false, "sans-serif");
+        description.setLineSpacing(0f, 1.3f);
+        addWithTop(card, description, 8f);
+
+        launcherStatus = text("", 12.5f, COLOR_GREEN, true, "sans-serif");
+        addWithTop(card, launcherStatus, 14f);
+
+        launcherToggleButton = new Button(this);
+        launcherToggleButton.setAllCaps(false);
+        launcherToggleButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        launcherToggleButton.setTextColor(COLOR_TEXT_PRIMARY);
+        launcherToggleButton.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        launcherToggleButton.setOnClickListener(view -> toggleLauncherVisibility());
+        final LinearLayout.LayoutParams buttonParams =
+                new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
+        buttonParams.topMargin = dp(14);
+        card.addView(launcherToggleButton, buttonParams);
+
+        parent.addView(card, topParams(12f));
+    }
+
+    private void refreshLauncherUi() {
+        final boolean visible = LauncherIconController.isLauncherVisible(this);
+        launcherStatus.setText(visible
+                ? R.string.ui_launcher_status_visible
+                : R.string.ui_launcher_status_hidden);
+        launcherStatus.setTextColor(visible ? COLOR_GREEN : COLOR_AMBER);
+        launcherToggleButton.setText(visible
+                ? R.string.launcher_hide
+                : R.string.launcher_restore);
+        final int accent = visible ? COLOR_AMBER : COLOR_GREEN;
+        launcherToggleButton.setBackground(rounded(withAlpha(accent, 0x24),
+                14f, withAlpha(accent, 0x99)));
+    }
+
+    private void toggleLauncherVisibility() {
+        if (!LauncherIconController.isLauncherVisible(this)) {
+            try {
+                LauncherIconController.setLauncherVisible(this, true);
+                refreshLauncherUi();
+                Toast.makeText(this, R.string.launcher_restored_toast, Toast.LENGTH_SHORT).show();
+            } catch (RuntimeException error) {
+                Toast.makeText(this, R.string.launcher_update_failed, Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            pendingLauncherHide = true;
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    REQUEST_NOTIFICATION_PERMISSION);
+            return;
+        }
+        hideLauncherIfRecoverable();
+    }
+
+    private void hideLauncherIfRecoverable() {
+        final NotificationManager notifications =
+                (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (notifications == null || !notifications.areNotificationsEnabled()) {
+            Toast.makeText(this, R.string.launcher_notifications_disabled,
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            LauncherIconController.setLauncherVisible(this, false);
+            refreshLauncherUi();
+            Toast.makeText(this, R.string.launcher_hidden_toast, Toast.LENGTH_SHORT).show();
+        } catch (RuntimeException error) {
+            Toast.makeText(this, R.string.launcher_update_failed, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                           int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQUEST_NOTIFICATION_PERMISSION) {
+            return;
+        }
+        final boolean granted = grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        if (!pendingLauncherHide) {
+            return;
+        }
+        pendingLauncherHide = false;
+        if (granted) {
+            hideLauncherIfRecoverable();
+        } else {
+            Toast.makeText(this, R.string.launcher_permission_needed,
+                    Toast.LENGTH_LONG).show();
+        }
+    }
 
     private void addHeader(LinearLayout parent) {
         final TextView eyebrow = text(getString(R.string.ui_eyebrow), 11f,

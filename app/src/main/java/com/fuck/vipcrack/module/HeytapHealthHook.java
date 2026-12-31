@@ -5,6 +5,9 @@ import android.os.Process;
 
 import com.fuck.vipcrack.core.HookLog;
 import com.fuck.vipcrack.core.Reflect;
+import com.fuck.vipcrack.core.compat.LoadPackageParam;
+import com.fuck.vipcrack.core.compat.XC_MethodHook;
+import com.fuck.vipcrack.core.compat.XposedBridge;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -17,9 +20,6 @@ import java.util.List;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 /**
  * OPPO Health (com.heytap.health) watch-face store local unlock.
@@ -70,7 +70,7 @@ public final class HeytapHealthHook {
     private HeytapHealthHook() {
     }
 
-    public static void install(XC_LoadPackage.LoadPackageParam loadPackageParam) {
+    public static void install(LoadPackageParam loadPackageParam) {
         HookLog.info(SCOPE, "loading into " + loadPackageParam.packageName
                 + " process=" + loadPackageParam.processName);
         ClassLoader classLoader = loadPackageParam.classLoader;
@@ -116,7 +116,7 @@ public final class HeytapHealthHook {
      * x1.d.E header TreeMap. {@code enabled=false} (or {@code spoof=off})
      * disables only the model spoof; pay unlock stays active.
      */
-    private static void ensureHeaderConfig(XC_LoadPackage.LoadPackageParam loadPackageParam) {
+    private static void ensureHeaderConfig(LoadPackageParam loadPackageParam) {
         try {
             if (loadPackageParam.appInfo != null) {
                 if (loadPackageParam.appInfo.dataDir != null) {

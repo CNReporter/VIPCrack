@@ -1,20 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VIPCrack</string>
-    <string name="xposed_description">统一本地解锁：云挂卡、AppShare、NewHook、OPPO 健康（仅限声明作用域）</string>
 
     <string name="ui_eyebrow">LSPOSED · LOCAL MODULE</string>
-    <string name="ui_version">v%1$s  ·  Android 8.1+  ·  arm64-v8a 原生 + Java</string>
-    <string name="ui_hero_subtitle">一个入口，四套本地能力。\n作用域严格限定在以下 5 个包名，不向其他应用注入。</string>
+    <string name="ui_version">v%1$s  ·  Android 8.1+  ·  libxposed API 102  ·  arm64-v8a 原生 + Java</string>
+    <string name="ui_hero_subtitle">一个入口，四套本地能力。\n候选作用域由模块清单静态声明为以下 4 个包名，管理器仍可逐项取消勾选；可在本页隐藏或恢复桌面图标。</string>
 
-    <string name="ui_section_modules">模块作用域</string>
+    <string name="ui_section_launcher">桌面图标</string>
+    <string name="ui_launcher_title">隐藏桌面图标</string>
+    <string name="ui_launcher_desc">隐藏后从桌面与抽屉移除 VIPCrack 图标；应用本身仍保持可用，通知栏会保留打开应用与恢复桌面图标的入口。Android 13 及以上需要通知权限。</string>
+    <string name="ui_launcher_status_visible">当前状态：桌面图标可见</string>
+    <string name="ui_launcher_status_hidden">当前状态：桌面图标已隐藏</string>
+    <string name="launcher_hide">隐藏桌面图标</string>
+    <string name="launcher_restore">恢复桌面图标</string>
+    <string name="launcher_restore_action">恢复图标</string>
+    <string name="launcher_hidden_toast">桌面图标已隐藏，可从通知栏恢复</string>
+    <string name="launcher_restored_toast">桌面图标已恢复</string>
+    <string name="launcher_update_failed">更新桌面图标状态失败，请重试</string>
+    <string name="launcher_permission_needed">需要通知权限来保留恢复入口，桌面图标未隐藏</string>
+    <string name="launcher_notifications_disabled">系统已关闭 VIPCrack 通知，请先开启通知，以免隐藏图标后无法恢复</string>
+    <string name="launcher_channel_name">桌面图标恢复</string>
+    <string name="launcher_channel_description">隐藏桌面图标后的打开应用与恢复入口</string>
+    <string name="launcher_notification_title">VIPCrack 桌面图标已隐藏</string>
+    <string name="launcher_notification_text">点按打开 VIPCrack，或使用“恢复图标”操作恢复桌面入口。</string>
+
+    <string name="ui_section_modules">静态声明作用域</string>
     <string name="ui_badge_native">NATIVE</string>
     <string name="ui_badge_java">JAVA</string>
 
     <string name="module_ygk_number">01</string>
     <string name="module_ygk_name">云挂卡</string>
     <string name="module_ygk_package">com.boktime.steamx</string>
-    <string name="module_ygk_desc">本地积分显示 Hook（999999），仅在 arm64-v8a 上加载原生库；不修改服务端兑换请求。</string>
+    <string name="module_ygk_desc">本地积分、激活天数与激活徽章显示 Hook（积分 999999、首页激活卡片、绿色“已激活”），仅在 arm64-v8a 上加载原生库；不修改服务端账号状态或兑换请求。</string>
 
     <string name="module_appshare_number">02</string>
     <string name="module_appshare_name">AppShare</string>
@@ -23,8 +40,8 @@
 
     <string name="module_newhook_number">03</string>
     <string name="module_newhook_name">NewHook</string>
-    <string name="module_newhook_package">com.Lwely.vip · com.njh.biubiu</string>
-    <string name="module_newhook_desc">NewHook 管理器授权状态、会员卡文案与嵌入宿主的模块类加载器适配。兼容 3.1.8 / 3.1.2。</string>
+    <string name="module_newhook_package">com.Lwely.vip</string>
+    <string name="module_newhook_desc">仅作用于 NewHook 管理器本身的授权状态与会员卡文案。兼容 3.1.8 / 3.1.2；不会向 biubiu 加速器等第三方宿主注入。</string>
 
     <string name="module_oppo_number">04</string>
     <string name="module_oppo_name">OPPO 健康</string>
@@ -33,7 +50,7 @@
 
     <string name="ui_section_usage">使用步骤</string>
     <string name="ui_step_1_number">01</string>
-    <string name="ui_step_1">在 LSPosed 中启用 VIPCrack，并确认作用域已勾选上方 5 个包名。</string>
+    <string name="ui_step_1">在 LSPosed 中启用 VIPCrack 并保持所需目标为勾选状态；候选作用域由模块静态声明，管理器不提供清单外添加入口，但可逐项取消勾选。biubiu 加速器不在作用域内。</string>
     <string name="ui_step_2_number">02</string>
     <string name="ui_step_2">首次启用后强制停止目标应用并重新打开；若模块列表仍提示未激活，重启设备。</string>
     <string name="ui_step_3_number">03</string>

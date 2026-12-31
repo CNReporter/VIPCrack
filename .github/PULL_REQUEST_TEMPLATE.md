@@ -24,8 +24,8 @@
 
 ## 兼容性与影响范围
 
-- [ ] 未改变 `arrays.xml` 与 `VIPCrackEntry` 的注册关系
-- [ ] 若新增或调整作用域，已同步更新 `arrays.xml`、入口分发、README 与测试
+- [ ] 未改变 `ScopePolicy`、`scope.list` 与 `VIPCrackEntry` 的对应关系
+- [ ] 若新增或调整作用域，已同步更新 `scope.list`、`ScopePolicy`、入口分发、README 与测试
 - [ ] 若涉及原生代码，已确认仅面向 `arm64-v8a`，并具备入口校验与失败回退
 - [ ] 未提交 keystore、`key.properties`、`local.properties`、构建产物或敏感日志
 

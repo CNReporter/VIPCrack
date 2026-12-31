@@ -1,17 +1,18 @@
 package com.fuck.vipcrack.module;
 
 import com.fuck.vipcrack.core.HookLog;
+import com.fuck.vipcrack.core.compat.LoadPackageParam;
 
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 /**
- * YunGuaKa (com.boktime.steamx) local credit-display hook.
+ * YunGuaKa (com.boktime.steamx) local credit and activation-badge display hook.
  *
  * <p>The actual patch lives in the bundled arm64 native library
  * {@code libyunguakacrack.so}. The library waits for {@code libapp.so} to be
  * mapped, verifies the known RxInt setter prologue and installs the inline
- * trampoline. It only changes the locally displayed credit value; requests to
- * the remote redeem service are untouched.</p>
+ * trampoline. It changes the locally displayed credit, active days and the
+ * local activation badge (status color and label); the server-side account
+ * state and redemption requests are untouched.</p>
  */
 public final class YunGuaKaHook {
 
@@ -23,7 +24,7 @@ public final class YunGuaKaHook {
     private YunGuaKaHook() {
     }
 
-    public static void install(XC_LoadPackage.LoadPackageParam loadPackageParam) {
+    public static void install(LoadPackageParam loadPackageParam) {
         try {
             // LSPosed resolves the module APK's native library directory for the
             // module class loader. Only arm64-v8a is packaged.

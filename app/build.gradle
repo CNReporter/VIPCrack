@@ -2,6 +2,19 @@ plugins {
     id 'com.android.application'
 }
 
+def signingProperties = new Properties()
+def signingPropertiesFile = rootProject.file('signing/keystore.properties')
+if (signingPropertiesFile.exists()) {
+    signingPropertiesFile.withInputStream { signingProperties.load(it) }
+}
+
+def signingValue = { String key, String environmentKey ->
+    def environmentValue = System.getenv(environmentKey)
+    environmentValue != null && !environmentValue.trim().isEmpty()
+            ? environmentValue
+            : signingProperties.getProperty(key)
+}
+
 android {
     namespace = 'com.fuck.vipcrack'
     compileSdk = 36
@@ -11,8 +24,8 @@ android {
         applicationId = 'com.fuck.vipcrack'
         minSdk = 27
         targetSdk = 35
-        versionCode = 5
-        versionName = '1.0.4'
+        versionCode = 10
+        versionName = '1.1.2'
 
         ndk {
             // The YunGuaKa inline hook and its offsets are arm64-only.
@@ -34,6 +47,20 @@ android {
         }
     }
 
+    signingConfigs {
+        release {
+            // The project-wide release identity lives in signing/. The same
+            // keystore is used by local builds and the tag-triggered GitHub
+            // Actions release workflow. Environment variables may override
+            // individual values without editing the checked-in properties.
+            storeFile = rootProject.file(
+                    signingValue('storeFile', 'VIPCRACK_STORE_FILE') ?: 'signing/vipcrack-release.jks')
+            storePassword = signingValue('storePassword', 'VIPCRACK_STORE_PASSWORD') ?: ''
+            keyAlias = signingValue('keyAlias', 'VIPCRACK_KEY_ALIAS') ?: 'vipcrack'
+            keyPassword = signingValue('keyPassword', 'VIPCRACK_KEY_PASSWORD') ?: ''
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = '.debug'
@@ -42,9 +69,7 @@ android {
         release {
             minifyEnabled = false
             shrinkResources = false
-            // No release key is committed. CI/local builds stay installable
-            // with the standard debug keystore; swap in your own for releases.
-            signingConfig = signingConfigs.debug
+            signingConfig = signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
                     'proguard-rules.pro'
         }
@@ -63,9 +88,9 @@ android {
 }
 
 dependencies {
-    // LSPosed provides the Xposed API at runtime. Never package it.
-    compileOnly files('libs/api-82.jar')
+    // LSPosed provides the modern libxposed API at runtime. Never package it.
+    compileOnly 'io.github.libxposed:api:102.0.0'
 
     testImplementation 'junit:junit:4.13.2'
-    testImplementation files('libs/api-82.jar')
+    testImplementation 'io.github.libxposed:api:102.0.0'
 }

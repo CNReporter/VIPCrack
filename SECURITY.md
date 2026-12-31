@@ -12,7 +12,7 @@ VIPCrack 是一个本地运行的 LSPosed / Xposed 模块，不包含网络服�
 
 <https://github.com/CNReporter/VIPCrack/security/advisories/new>
 
-请勿在公开 Issue、讨论区或 Pull Request 中披露可直接利用的细节、账号信息、设备标识、签名密钥或完整日志。如果无法使用私密漏洞报告，可先提交一个不含敏感细节的最小 Issue，说明影响范围并请求私下联系渠道。
+请勿在公开 Issue、讨论区或 Pull Request 中披露可直接利用的细节、账号信息、设备标识、完整日志或其他可用于冒充发布者的签名材料；仓库按发布需求纳入版本控制的 `signing/` 统一发布签名除外。如果无法使用私密漏洞报告，可先提交一个不含敏感细节的最小 Issue，说明影响范围并请求私下联系渠道。
 
 报告建议包含：
 
@@ -42,6 +42,6 @@ VIPCrack 是一个本地运行的 LSPosed / Xposed 模块，不包含网络服�
 ## 使用边界与隐私
 
 - 本项目所有能力均为客户端本地状态重写，不提供服务端权益，不修改远程接口，也不绕过服务端校验。
-- 作用域由 `arrays.xml` 与模块入口共同约束；未列入清单的包不会进入 Hook 分发流程。
+- 候选作用域由 `META-INF/xposed/module.prop` 的 `staticScope=true` 与 `scope.list` 声明，模块入口的 `ScopePolicy` 再做二次校验；未列入清单的包不会进入 Hook 分发流程。`staticScope` 不是管理器只读锁，官方 LSPosed 管理器仍可取消已列出目标的勾选，取消后对应应用不注入。
 - 模块不包含联网、遥测或账号逻辑，日志仅输出到 Logcat 与 LSPosed 日志。
 - 提交日志、截图或 Issue 前，请移除账号、设备标识、位置信息、签名材料及其他敏感数据。

@@ -7,7 +7,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import de.robv.android.xposed.XposedBridge;
+import com.fuck.vipcrack.core.compat.XposedBridge;
 
 /**
  * Unified logging for all VIPCrack modules.

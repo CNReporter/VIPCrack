@@ -1,6 +1,6 @@
 # 贡献指南
 
-感谢参与 VIPCrack 的开发与维护。提交变更前，请先阅读本指南并确认变更符合项目定位：仅处理客户端本地状态，作用域精确可控，按适配器组织目标应用逻辑。
+感谢参与 VIPCrack 的开发与维护。提交变更前，请先阅读本指南并确认变更符合项目定位：仅处理客户端本地状态，候选作用域由现代模块清单静态声明，按适配器组织目标应用逻辑。
 
 ## 适用范围
 
@@ -21,7 +21,7 @@
 - CMake `3.22.1`
 - Gradle 使用仓库自带的 Wrapper（9.5.0），Android Gradle Plugin 9.3.1
 
-SDK 路径通过 `ANDROID_HOME` / `ANDROID_SDK_ROOT` 指定，或在本地创建 `local.properties`（已被 `.gitignore` 忽略）。不要提交本地环境路径、keystore 或 `key.properties`。
+SDK 路径通过 `ANDROID_HOME` / `ANDROID_SDK_ROOT` 指定，或在本地创建 `local.properties`（已被 `.gitignore` 忽略）；不要提交本地环境路径。正式版签名统一使用仓库内 `signing/` 的发布密钥与配置，详见 [signing/README.md](signing/README.md)；不要提交其他本地 keystore 或 `key.properties`。
 
 ## 构建与验证
 
@@ -43,10 +43,11 @@ Windows：
 1. `testDebugUnitTest` 全部通过、`assembleRelease` 成功，`lintRelease` 没有 error，且没有新增编译警告。
 2. 新增或修改的 Hook 均在独立 `try/catch` 中安装，失败时通过 `HookLog.error` 记录，并继续执行其他适配器逻辑。
 3. 目标应用版本或混淆名变化时，不匹配的 Hook 能够安全跳过，不影响目标应用启动。
-4. 若新增或调整作用域，`app/src/main/res/values/arrays.xml` 与 `VIPCrackEntry.isSupported()` / 分发分支必须同步更新，并在 README 中说明。
-5. 不引入与功能无关的第三方依赖。当前模块仅使用 Android Framework 与 `compileOnly` 的 Xposed API 82，测试使用 JUnit 4。
+4. 若新增或调整作用域，`app/src/main/resources/META-INF/xposed/scope.list`、`ScopePolicy`、`ScopePolicyTest` 与 `VIPCrackEntry` 分发分支必须同步更新，并在 README 中说明；`module.prop` 必须保持 `staticScope=true`。
+5. 不引入与功能无关的第三方依赖。当前模块仅使用 Android Framework 与 `compileOnly` 的 `io.github.libxposed:api:102.0.0`，测试使用 JUnit 4。
 6. 修改状态映射、配置解析、字节重写等纯逻辑时，同步补充或更新 `app/src/test` 下的 JUnit 测试；涉及设备行为的改动在 PR 中注明目标应用版本与验证结果。
 7. 已按“版本管理”递增 `versionCode` 与 `versionName`，并同步更新 README 当前版本与 `CHANGELOG.md`。
+8. Release 构建使用仓库统一发布密钥并通过 `apksigner verify`；不要更换 `signing/` 中的发布身份或把 Release 改回 debug 签名。
 
 ## 版本管理
 
@@ -73,7 +74,7 @@ Windows：
 新增目标应用时，请按 README 的“新增适配器”章节完成以下工作：
 
 1. 在 `app/src/main/java/com/fuck/vipcrack/module/` 下新增适配器类，封装目标包名、版本判定、Hook 安装与失败处理。
-2. 同步更新 `app/src/main/res/values/arrays.xml` 与 `VIPCrackEntry` 的包名校验、分发分支。
+2. 同步更新 `app/src/main/resources/META-INF/xposed/scope.list`、`ScopePolicy`、`ScopePolicyTest` 与 `VIPCrackEntry` 的包名校验、分发分支。
 3. 为纯逻辑补充 JUnit 测试，并在真实 LSPosed 环境验证目标应用行为。
 4. 更新 README 的适配器表、日志排查说明与 `CHANGELOG.md`，按 MINOR 递增版本号。
 5. 涉及原生 Hook 时，将代码放入 `cpp/`，仅面向 `arm64-v8a`，加入入口校验与失败回退，并说明目标库版本限制。
@@ -85,6 +86,7 @@ Windows：
 - Java 17 语法，4 空格缩进，UTF-8 编码，LF 换行。
 - 类名使用 UpperCamelCase，方法和字段使用 lowerCamelCase，常量使用 UPPER_SNAKE_CASE。
 - 每个适配器保持独立类并暴露 `install(...)`；入口只负责包名校验与分发。
+- 适配器回调统一使用 `core/compat` 兼容层；新增 Hook 应使用 `Executable` / `Method` 等真实反射对象，禁止重新引入 legacy Xposed API 依赖。
 - 日志统一使用 `HookLog`，高频回调使用 `limited` 或 `once`，避免刷屏。
 - 注释解释设计原因与版本适配点，避免无意义的逐行注释。
 - 原生代码只构建 `arm64-v8a`；修改内联 Hook 时同步更新偏移、校验字与适配器说明。

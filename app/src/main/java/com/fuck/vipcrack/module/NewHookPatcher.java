@@ -6,29 +6,23 @@ import android.widget.TextView;
 
 import com.fuck.vipcrack.core.HookLog;
 import com.fuck.vipcrack.core.Reflect;
+import com.fuck.vipcrack.core.compat.LoadPackageParam;
+import com.fuck.vipcrack.core.compat.XC_MethodHook;
+import com.fuck.vipcrack.core.compat.XC_MethodReplacement;
+import com.fuck.vipcrack.core.compat.XposedHelpers;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.util.WeakHashMap;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XC_MethodReplacement;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 /**
- * NewHook (com.Lwely.vip) membership patch for LSPosed.
+ * NewHook ({@code com.Lwely.vip}) membership patch for LSPosed.
  *
- * <p>Two processes are involved:</p>
- * <ul>
- *   <li>{@code com.Lwely.vip}: the NewHook manager itself. License hooks are
- *   installed directly and the membership card UI is updated.</li>
- *   <li>{@code com.njh.biubiu}: the target app that hosts NewHook as an embedded
- *   libxposed module. Its classes live in a separate class loader, so the
- *   loader is captured and license hooks are installed into that loader.</li>
- * </ul>
+ * <p>VIPCrack patches only the NewHook manager itself. Its license hooks are
+ * installed directly in the {@code com.Lwely.vip} process and the membership
+ * card UI is updated there. Other apps that embed NewHook are deliberately not
+ * scope targets and are never patched by this adapter.</p>
  *
  * <p>Runtime class names are the original obfuscated DEX names. The obfuscator
  * renames classes between releases, so every hook accepts both generations and
@@ -37,34 +31,25 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 public final class NewHookPatcher {
 
     public static final String MODULE_PACKAGE = "com.Lwely.vip";
-    public static final String TARGET_PACKAGE = "com.njh.biubiu";
 
     private static final String SCOPE = "NewHook";
 
     private static volatile String[] sVipTexts;
-    private static final Object LOADER_LOCK = new Object();
-    private static final WeakHashMap<ClassLoader, Boolean> CAPTURED_LOADERS =
-            new WeakHashMap<ClassLoader, Boolean>();
-    private static final ThreadLocal<Boolean> INSTALLING = new ThreadLocal<Boolean>();
 
     private NewHookPatcher() {
     }
 
-    public static void install(XC_LoadPackage.LoadPackageParam loadPackageParam) {
+    public static void install(LoadPackageParam loadPackageParam) {
         if (loadPackageParam == null || loadPackageParam.packageName == null) {
             return;
         }
         final String packageName = loadPackageParam.packageName;
-        HookLog.info(SCOPE, "========== load package=" + packageName
-                + " process=" + loadPackageParam.processName
-                + " classLoader=" + loadPackageParam.classLoader);
-        if (TARGET_PACKAGE.equals(packageName)) {
-            installLoaderCapture(loadPackageParam.classLoader, packageName);
-            return;
-        }
         if (!MODULE_PACKAGE.equals(packageName)) {
             return;
         }
+        HookLog.info(SCOPE, "========== load package=" + packageName
+                + " process=" + loadPackageParam.processName
+                + " classLoader=" + loadPackageParam.classLoader);
         try {
             installLicenseHooks(loadPackageParam.classLoader, packageName);
         } catch (Throwable error) {
@@ -80,71 +65,6 @@ public final class NewHookPatcher {
     // ------------------------------------------------------------------
     // License / gate hooks
     // ------------------------------------------------------------------
-
-    /**
-     * LSPosed loads libxposed modules into an in-memory module class loader.
-     * NewHook's classes are not visible from the host app's PathClassLoader.
-     * Watch class loads in the host process, capture NewHook's own loader, and
-     * install hooks on the real classes there.
-     */
-    private static void installLoaderCapture(final ClassLoader appLoader, final String packageName) {
-        XC_MethodHook watcher = new XC_MethodHook() {
-            @Override
-            protected void afterHookedMethod(MethodHookParam param) {
-                try {
-                    if (param.args == null || param.args.length < 1) {
-                        return;
-                    }
-                    Object firstArg = param.args[0];
-                    if (!(firstArg instanceof String)) {
-                        return;
-                    }
-                    String name = (String) firstArg;
-                    if (!name.startsWith("com.Lwely.vip.")) {
-                        return;
-                    }
-                    Object result = param.getResult();
-                    if (!(result instanceof Class)) {
-                        return;
-                    }
-                    ClassLoader loader = ((Class<?>) result).getClassLoader();
-                    if (loader == null || loader == appLoader
-                            || loader == NewHookPatcher.class.getClassLoader()) {
-                        return;
-                    }
-                    synchronized (LOADER_LOCK) {
-                        if (CAPTURED_LOADERS.containsKey(loader)) {
-                            return;
-                        }
-                        CAPTURED_LOADERS.put(loader, Boolean.TRUE);
-                    }
-                    HookLog.info(SCOPE, "[" + packageName + "] captured NewHook module loader "
-                            + loader + " via " + name);
-                    if (Boolean.TRUE.equals(INSTALLING.get())) {
-                        return;
-                    }
-                    INSTALLING.set(Boolean.TRUE);
-                    try {
-                        installLicenseHooks(loader, packageName);
-                    } catch (Throwable error) {
-                        HookLog.error(SCOPE, "[" + packageName
-                                + "] installLicenseHooks(module loader) failed", error);
-                    } finally {
-                        INSTALLING.remove();
-                    }
-                } catch (Throwable error) {
-                    HookLog.error(SCOPE, "[" + packageName + "] loader watcher error", error);
-                }
-            }
-        };
-        try {
-            XposedBridge.hookAllMethods(ClassLoader.class, "loadClass", watcher);
-            HookLog.info(SCOPE, "[" + packageName + "] ClassLoader.loadClass watcher installed, self="
-                    + NewHookPatcher.class.getClassLoader());
-        } catch (Throwable error) {
-            HookLog.error(SCOPE, "[" + packageName + "] cannot install loader watcher", error);
-        }
-    }
 
     private static void installLicenseHooks(ClassLoader classLoader, String packageName) {
         Class<?> nativeState = Reflect.findClass(classLoader, "com.Lwely.vip.OoOooO0O");
@@ -197,8 +117,6 @@ public final class NewHookPatcher {
             }
         }
 
-        Class<?> moduleBase = findModuleBase(classLoader, packageName);
-        HookLog.info(SCOPE, "[" + packageName + "] module base -> " + Reflect.describe(moduleBase));
         for (String gateName : new String[]{"oOo0OoO", "oOo0Ooo"}) {
             Class<?> gate = Reflect.findClass(classLoader, gateName);
             HookLog.info(SCOPE, "[" + packageName + "] " + gateName + " -> " + Reflect.describe(gate));
@@ -210,11 +128,11 @@ public final class NewHookPatcher {
             if (!Reflect.hasDeclaredMethod(gate, "isVip")
                     || !Reflect.hasDeclaredMethod(gate, "isLifeTimeVip")) {
                 HookLog.info(SCOPE, "[" + packageName + "] " + gateName
-                        + " is not the authorization gate, skipped");
+                    + " is not the authorization gate, skipped");
                 continue;
             }
-            hookBoolConstant(gate, "isVip", null, Boolean.FALSE, packageName);
-            hookBoolConstant(gate, "isLifeTimeVip", null, Boolean.FALSE, packageName);
+            hookBoolConstant(gate, "isVip", Boolean.FALSE, packageName);
+            hookBoolConstant(gate, "isLifeTimeVip", Boolean.FALSE, packageName);
             try {
                 XposedHelpers.findAndHookMethod(gate, "OOoo", boolean.class,
                         new XC_MethodReplacement() {
@@ -229,23 +147,12 @@ public final class NewHookPatcher {
             } catch (Throwable error) {
                 HookLog.error(SCOPE, "[" + packageName + "] hook " + gateName + ".OOoo failed", error);
             }
-            // OOOo(OOOoo00O) is only needed in the hooked target process (the
-            // module entry gate). Its parameter type is the libxposed module base
-            // class, which is not loadable from NewHook's own process. Never
-            // enumerate getDeclaredMethods() here: ART resolves every signature,
-            // including that missing class.
-            if (moduleBase != null) {
-                hookBoolConstant(gate, "OOOo", moduleBase, Boolean.FALSE, packageName);
-            }
-        }
-        if (moduleBase != null) {
-            installReadyBypass(moduleBase, packageName);
         }
 
         Class<?> environment = Reflect.findClass(classLoader, "Ooo00Oo");
         HookLog.info(SCOPE, "[" + packageName + "] Ooo00Oo -> " + Reflect.describe(environment));
         if (environment != null) {
-            hookBoolConstant(environment, "OOOO", null, Boolean.FALSE, packageName);
+            hookBoolConstant(environment, "OOOO", Boolean.FALSE, packageName);
         }
     }
 
@@ -281,100 +188,17 @@ public final class NewHookPatcher {
         return 0;
     }
 
-    /**
-     * The entry gate is heavily flow-obfuscated and mixes timing/opaque
-     * predicates beyond the license state machine. Skip it and forward
-     * onPackageReady(param) directly to the concrete module's OOOO(param),
-     * where the real feature hooks are installed.
-     */
-    private static void installReadyBypass(final Class<?> moduleBase, final String packageName) {
-        try {
-            Method readyMethod = null;
-            for (Method method : moduleBase.getDeclaredMethods()) {
-                if ("onPackageReady".equals(method.getName())
-                        && method.getParameterTypes().length == 1) {
-                    readyMethod = method;
-                    break;
-                }
-            }
-            if (readyMethod == null) {
-                HookLog.info(SCOPE, "[" + packageName + "] onPackageReady method NOT FOUND on "
-                        + moduleBase.getName());
-                return;
-            }
-            final Class<?> readyClass = readyMethod.getParameterTypes()[0];
-            final Method enterMethod = XposedHelpers.findMethodExact(moduleBase, "OOOO", readyClass);
-            XposedBridge.hookMethod(readyMethod, new XC_MethodReplacement() {
-                @Override
-                protected Object replaceHookedMethod(MethodHookParam param) {
-                    Object module = param.thisObject;
-                    String moduleName = module == null ? "null" : module.getClass().getName();
-                    try {
-                        enterMethod.invoke(module, param.args[0]);
-                    } catch (Throwable error) {
-                        Throwable cause = error.getCause();
-                        HookLog.error(SCOPE, "BYPASS onPackageReady(" + moduleName
-                                + ") -> OOOO threw " + error
-                                + (cause == null ? "" : " cause=" + cause), error);
-                    }
-                    return null;
-                }
-            });
-            HookLog.info(SCOPE, "[" + packageName + "] hooked " + readyMethod
-                    + " -> direct OOOO(param)");
-        } catch (Throwable error) {
-            HookLog.error(SCOPE, "[" + packageName + "] hook onPackageReady failed", error);
-        }
-    }
-
-    /**
-     * Picks the class that really is the module entry point. 3.1.8 ships both
-     * OOOoo00o (the libxposed base) and an unrelated class under the old
-     * OOOoo00O name, so choose by behaviour (has onPackageReady), not by order.
-     */
-    private static Class<?> findModuleBase(ClassLoader classLoader, String packageName) {
-        for (String name : new String[]{"OOOoo00o", "OOOoo00O"}) {
-            Class<?> candidate = Reflect.findClass(classLoader, name);
-            if (candidate == null) {
-                continue;
-            }
-            try {
-                for (Method method : candidate.getDeclaredMethods()) {
-                    if ("onPackageReady".equals(method.getName())
-                            && method.getParameterTypes().length == 1) {
-                        return candidate;
-                    }
-                }
-            } catch (Throwable error) {
-                HookLog.error(SCOPE, "[" + packageName + "] inspecting " + name + " failed", error);
-            }
-        }
-        return null;
-    }
-
-    private static void hookBoolConstant(Class<?> type, String name, Class<?> parameterType,
+    private static void hookBoolConstant(Class<?> type, String name,
                                          final Boolean value, final String packageName) {
         try {
-            if (parameterType == null) {
-                XposedHelpers.findAndHookMethod(type, name, new XC_MethodReplacement() {
-                    @Override
-                    protected Object replaceHookedMethod(MethodHookParam param) {
-                        HookLog.limited(SCOPE, "constant:" + clsName(param) + "." + name,
-                                clsName(param) + "." + methodName(param) + "() -> " + value);
-                        return value;
-                    }
-                });
-            } else {
-                XposedHelpers.findAndHookMethod(type, name, parameterType,
-                        new XC_MethodReplacement() {
-                            @Override
-                            protected Object replaceHookedMethod(MethodHookParam param) {
-                                HookLog.limited(SCOPE, "constant:" + clsName(param) + "." + name,
-                                        clsName(param) + "." + methodName(param) + "(...) -> " + value);
-                                return value;
-                            }
-                        });
-            }
+            XposedHelpers.findAndHookMethod(type, name, new XC_MethodReplacement() {
+                @Override
+                protected Object replaceHookedMethod(MethodHookParam param) {
+                    HookLog.limited(SCOPE, "constant:" + clsName(param) + "." + name,
+                            clsName(param) + "." + methodName(param) + "() -> " + value);
+                    return value;
+                }
+            });
             HookLog.info(SCOPE, "[" + packageName + "] hooked " + type.getName() + "." + name
                     + " -> " + value);
         } catch (Throwable error) {
