@@ -44,8 +44,12 @@ constexpr uint64_t kFakeCredit = 999999;
 constexpr uint64_t kFakeStatusColor = 1;
 constexpr uint64_t kFakeActiveDays = 36500;
 constexpr uint64_t kLowAddressMask = 0x0000ffffffffffffULL;
-constexpr uint32_t kOneByteStringCid = 94;
-constexpr uint32_t kTwoByteStringCid = 95;
+
+// The Dart String class id differs between engine versions, so it is learned
+// at runtime from the app's own label string. Label rewriting stays disabled
+// until a valid sample has been seen; see InspectString().
+std::atomic<uint32_t> g_string_cid{0};
+std::atomic<uint32_t> g_string_wide{0};
 
 std::atomic<uintptr_t> g_libapp_base{0};
 std::atomic<uintptr_t> g_db_rx{0};
@@ -73,58 +77,114 @@ void WriteU16(uintptr_t address, uint16_t value) {
     memcpy(reinterpret_cast<void *>(address), &value, sizeof(value));
 }
 
+uint16_t ReadU16(uintptr_t address) {
+    uint16_t value;
+    memcpy(&value, reinterpret_cast<const void *>(address), sizeof(value));
+    return value;
+}
+
+bool IsWideTextUnit(uint16_t unit) {
+    // Printable ASCII, CJK ideographs and common CJK/full-width punctuation.
+    return (unit >= 0x20 && unit <= 0x7e) ||
+           (unit >= 0x2010 && unit <= 0x2027) ||
+           (unit >= 0x3000 && unit <= 0x303f) ||
+           (unit >= 0x4e00 && unit <= 0x9fff) ||
+           (unit >= 0xff00 && unit <= 0xffef);
+}
+
+/*
+ * Validates that a tagged value looks like a Dart String using the compressed
+ * pointer layout of this engine: header (tags + hash) at +0, Smi length at +8,
+ * character data at +16. Length is bounded to 64 units and the content must be
+ * readable text. Anything unexpected is rejected so the hook never writes into
+ * an object whose layout it does not understand (a bad class id here corrupts
+ * the Dart heap and crashes the app).
+ */
+bool InspectString(uint64_t tagged, uint32_t *cid_out, uint32_t *len_out, bool *wide_out) {
+    if (tagged == 0 || (tagged & 1ULL) == 0) {
+        return false;
+    }
+    const uintptr_t object = static_cast<uintptr_t>(tagged - 1);
+    const uint32_t cid = (ReadU32(object) >> 12) & 0xfffffu;
+    if (cid == 0) {
+        return false;
+    }
+    const uint32_t len = ReadU32(object + 8) >> 1;
+    if (len == 0 || len > 64) {
+        return false;
+    }
+    bool wide_text = false;
+    bool all_wide_units = true;
+    for (uint32_t i = 0; i < len; ++i) {
+        const uint16_t unit = ReadU16(object + 16 + i * 2);
+        if (unit > 0x7e) {
+            wide_text = true;
+        }
+        if (!IsWideTextUnit(unit)) {
+            all_wide_units = false;
+            break;
+        }
+    }
+    if (!all_wide_units || !wide_text) {
+        // One-byte (Latin-1) strings are not rewritten; only wide text is.
+        return false;
+    }
+    *cid_out = cid;
+    *len_out = len;
+    *wide_out = true;
+    return true;
+}
+
+void LearnStringClass(uint64_t tagged) {
+    uint32_t cid = 0;
+    uint32_t len = 0;
+    bool wide = false;
+    if (!InspectString(tagged, &cid, &len, &wide) || !wide) {
+        return;
+    }
+    const uint32_t previous = g_string_cid.exchange(cid, std::memory_order_acq_rel);
+    g_string_wide.store(1, std::memory_order_relaxed);
+    if (previous != cid) {
+        __android_log_print(ANDROID_LOG_INFO, kTAG,
+                            "learned Dart String cid=%u (sample len=%u)",
+                            cid, len);
+    }
+}
+
 /*
  * Replace a response-provided status String in place with "已激活". The UI
  * only uses the pair (field_e3 != 0, field_eb), so keeping the badge short
  * lets us reuse Dart's normal two-byte String object and tagged pointer
- * without fabricating GC-visible objects. Strings used by translation
- * lookups are never modified: they can be shared with unrelated widgets.
+ * without fabricating GC-visible objects. Only strings whose class id matches
+ * the learned sample and whose content is readable wide text are touched.
  */
 bool RewriteActiveLabel(uint64_t tagged, uint64_t loading_label) {
-    if (tagged == 0 || tagged == loading_label || (tagged & 1ULL) == 0) {
+    if (tagged == 0 || tagged == loading_label) {
+        return false;
+    }
+    const uint32_t known_cid = g_string_cid.load(std::memory_order_acquire);
+    if (known_cid == 0) {
+        return false;
+    }
+    uint32_t cid = 0;
+    uint32_t old_length = 0;
+    bool wide = false;
+    if (!InspectString(tagged, &cid, &old_length, &wide) || !wide) {
+        return false;
+    }
+    if (cid != known_cid || old_length < 3) {
         return false;
     }
     const uintptr_t object = static_cast<uintptr_t>(tagged - 1);
-    const uint32_t class_id = (ReadU32(object) >> 12) & 0xfffffu;
-    const uint32_t old_length = ReadU32(object + 8) >> 1;
-
-    if (class_id == kTwoByteStringCid) {
-        constexpr uint16_t kActiveLabel[] = {0x5df2, 0x6fc0, 0x6d3b};
-        if (old_length < 3) {
-            return false;
-        }
-        for (uint32_t i = 0; i < 3; ++i) {
-            WriteU16(object + 16 + i * 2, kActiveLabel[i]);
-        }
-        for (uint32_t i = 3; i < old_length; ++i) {
-            WriteU16(object + 16 + i * 2, 0);
-        }
-        WriteU32(object + 8, 3u << 1);
-        return true;
+    constexpr uint16_t kActiveLabel[] = {0x5df2, 0x6fc0, 0x6d3b};
+    for (uint32_t i = 0; i < 3; ++i) {
+        WriteU16(object + 16 + i * 2, kActiveLabel[i]);
     }
-
-    if (class_id == kOneByteStringCid) {
-        constexpr char kActiveAscii[] = "ACTIVE";
-        constexpr char kShortAscii[] = "VIP";
-        const char *text = nullptr;
-        uint32_t length = 0;
-        if (old_length >= 6) {
-            text = kActiveAscii;
-            length = 6;
-        } else if (old_length >= 3) {
-            text = kShortAscii;
-            length = 3;
-        } else {
-            return false;
-        }
-        memcpy(reinterpret_cast<void *>(object + 16), text, length);
-        for (uint32_t i = length; i < old_length; ++i) {
-            *reinterpret_cast<uint8_t *>(object + 16 + i) = 0;
-        }
-        WriteU32(object + 8, length << 1);
-        return true;
+    for (uint32_t i = 3; i < old_length; ++i) {
+        WriteU16(object + 16 + i * 2, 0);
     }
-    return false;
+    WriteU32(object + 8, 3u << 1);
+    return true;
 }
 
 void LearnReceiver(std::atomic<uintptr_t> &slot, uintptr_t receiver,
@@ -178,6 +238,7 @@ extern "C" __attribute__((visibility("hidden"))) void rx_before(uint64_t *frame)
         LearnReceiver(g_eb_rx, receiver, "field_eb", base, lr);
         if (lr == base + kResetLabelWrite) {
             g_loading_label.store(frame[3], std::memory_order_relaxed);
+            LearnStringClass(frame[3]);
         }
     }
 
@@ -216,6 +277,9 @@ extern "C" __attribute__((visibility("hidden"))) void rx_before(uint64_t *frame)
         }
     } else if (receiver == g_eb_rx.load(std::memory_order_acquire)) {
         const uint64_t loading = g_loading_label.load(std::memory_order_relaxed);
+        if (g_string_cid.load(std::memory_order_acquire) == 0) {
+            LearnStringClass(frame[3]);
+        }
         if (RewriteActiveLabel(frame[3], loading)) {
             const uint64_t hit =
                 g_label_hits.fetch_add(1, std::memory_order_relaxed) + 1;

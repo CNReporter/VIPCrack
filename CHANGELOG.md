@@ -7,6 +7,16 @@
 `## [X.Y.Z] - YYYY-MM-DD` 小节，推送 `vX.Y.Z` tag 时 CI 会原样截取该小节作为
 GitHub Release 说明。
 
+## [1.1.13] - 2027-01-01
+
+### Fixed
+
+- 云挂卡：不再使用写死的 Dart String class id，改为从应用自身字符串样本学习并校验长度与文本内容后再改写激活徽章，修复改写错误对象导致的 Dart 堆损坏（`Invalid cid: 0 ... Corrupt heap`）与启动闪退。
+
+### Changed
+
+- 隐藏桌面图标后不再发布常驻恢复通知，移除 `POST_NOTIFICATIONS` 权限、`RestoreIconReceiver` 与通知图标；恢复入口改为 LSPosed / 系统设置中的打开入口与本页按钮。
+
 ## [1.1.12] - 2027-01-01
 
 ### Fixed

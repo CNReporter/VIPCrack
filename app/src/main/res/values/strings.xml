@@ -8,21 +8,14 @@
 
     <string name="ui_section_launcher">桌面图标</string>
     <string name="ui_launcher_title">隐藏桌面图标</string>
-    <string name="ui_launcher_desc">隐藏后从桌面与抽屉移除 VIPCrack 图标；应用仍可从 LSPosed、系统设置与通知栏打开，通知栏同时提供恢复桌面图标的入口。Android 13 及以上需要通知权限。</string>
+    <string name="ui_launcher_desc">隐藏后从桌面与抽屉移除 VIPCrack 图标；可从 LSPosed、系统设置或其他入口重新打开应用，并在此页恢复桌面图标。</string>
     <string name="ui_launcher_status_visible">当前状态：桌面图标可见</string>
     <string name="ui_launcher_status_hidden">当前状态：桌面图标已隐藏</string>
     <string name="launcher_hide">隐藏桌面图标</string>
     <string name="launcher_restore">恢复桌面图标</string>
-    <string name="launcher_restore_action">恢复图标</string>
-    <string name="launcher_hidden_toast">桌面图标已隐藏，可从通知栏恢复</string>
+    <string name="launcher_hidden_toast">桌面图标已隐藏</string>
     <string name="launcher_restored_toast">桌面图标已恢复</string>
     <string name="launcher_update_failed">更新桌面图标状态失败，请重试</string>
-    <string name="launcher_permission_needed">需要通知权限来保留恢复入口，桌面图标未隐藏</string>
-    <string name="launcher_notifications_disabled">系统已关闭 VIPCrack 通知，请先开启通知，以免隐藏图标后无法恢复</string>
-    <string name="launcher_channel_name">桌面图标恢复</string>
-    <string name="launcher_channel_description">隐藏桌面图标后的打开应用与恢复入口</string>
-    <string name="launcher_notification_title">VIPCrack 桌面图标已隐藏</string>
-    <string name="launcher_notification_text">点按打开 VIPCrack，或使用“恢复图标”操作恢复桌面入口。</string>
 
     <string name="ui_section_modules">静态声明作用域</string>
     <string name="ui_badge_native">NATIVE</string>

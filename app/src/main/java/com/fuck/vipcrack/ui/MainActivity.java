@@ -1,9 +1,6 @@
 package com.fuck.vipcrack.ui;
 
-import android.Manifest;
 import android.app.Activity;
-import android.app.NotificationManager;
-import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -41,18 +38,12 @@ public final class MainActivity extends Activity {
 
     private static final int MATCH_PARENT = ViewGroup.LayoutParams.MATCH_PARENT;
     private static final int WRAP_CONTENT = ViewGroup.LayoutParams.WRAP_CONTENT;
-    private static final int REQUEST_NOTIFICATION_PERMISSION = 1001;
-    private static final String STATE_PENDING_LAUNCHER_HIDE = "pending_launcher_hide";
-
     private Button launcherToggleButton;
     private TextView launcherStatus;
-    private boolean pendingLauncherHide;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        pendingLauncherHide = savedInstanceState != null
-                && savedInstanceState.getBoolean(STATE_PENDING_LAUNCHER_HIDE, false);
 
         final ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -102,12 +93,6 @@ public final class MainActivity extends Activity {
         if (launcherToggleButton != null) {
             refreshLauncherUi();
         }
-    }
-
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putBoolean(STATE_PENDING_LAUNCHER_HIDE, pendingLauncherHide);
     }
 
     // ------------------------------------------------------------------
@@ -162,62 +147,14 @@ public final class MainActivity extends Activity {
     }
 
     private void toggleLauncherVisibility() {
-        if (!LauncherIconController.isLauncherVisible(this)) {
-            try {
-                LauncherIconController.setLauncherVisible(this, true);
-                refreshLauncherUi();
-                Toast.makeText(this, R.string.launcher_restored_toast, Toast.LENGTH_SHORT).show();
-            } catch (RuntimeException error) {
-                Toast.makeText(this, R.string.launcher_update_failed, Toast.LENGTH_LONG).show();
-            }
-            return;
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
-            pendingLauncherHide = true;
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                    REQUEST_NOTIFICATION_PERMISSION);
-            return;
-        }
-        hideLauncherIfRecoverable();
-    }
-
-    private void hideLauncherIfRecoverable() {
-        final NotificationManager notifications =
-                (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (notifications == null || !notifications.areNotificationsEnabled()) {
-            Toast.makeText(this, R.string.launcher_notifications_disabled,
-                    Toast.LENGTH_LONG).show();
-            return;
-        }
+        final boolean visible = LauncherIconController.isLauncherVisible(this);
         try {
-            LauncherIconController.setLauncherVisible(this, false);
+            LauncherIconController.setLauncherVisible(this, !visible);
             refreshLauncherUi();
-            Toast.makeText(this, R.string.launcher_hidden_toast, Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, visible ? R.string.launcher_hidden_toast
+                    : R.string.launcher_restored_toast, Toast.LENGTH_SHORT).show();
         } catch (RuntimeException error) {
             Toast.makeText(this, R.string.launcher_update_failed, Toast.LENGTH_LONG).show();
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions,
-                                           int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode != REQUEST_NOTIFICATION_PERMISSION) {
-            return;
-        }
-        final boolean granted = grantResults.length > 0
-                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
-        if (!pendingLauncherHide) {
-            return;
-        }
-        pendingLauncherHide = false;
-        if (granted) {
-            hideLauncherIfRecoverable();
-        } else {
-            Toast.makeText(this, R.string.launcher_permission_needed,
-                    Toast.LENGTH_LONG).show();
         }
     }
 
