@@ -45,8 +45,8 @@ public final class HeytapHealthHook {
 
     public static final String PACKAGE = TargetPackages.HEYTAP_HEALTH;
 
-    /** Target build this adapter was verified against. */
-    static final String TARGET_VERSION_NAME = "6.13.2";
+    /** Target builds this adapter was verified against (newest first). */
+    static final String[] TARGET_VERSION_NAMES = {"6.14.4_b0ae967_261228", "6.13.2"};
 
     private static final String SCOPE = "HeytapHealth";
     private static final int PAY_STATUS_FREE = 2;
@@ -63,6 +63,13 @@ public final class HeytapHealthHook {
     private static final String DEVICE_CFG_NAME = "heytap_fuck_cfg.txt";
     private static final String DEVICE_CFG_EXTERNAL =
             "/sdcard/Android/data/com.heytap.health/files/" + DEVICE_CFG_NAME;
+    // Obfuscated class names differ between OPPO Health releases; every
+    // candidate is tried in order and matched by method signature.
+    private static final String[] HEADER_CLASS_CANDIDATES = {"l71.a", "x1.d"};
+    private static final String[] DEVICE_INFO_CLASS_CANDIDATES = {
+            "com.heytap.health.watchface.business.store.n0",
+            "com.heytap.health.watchface.business.store.p0"
+    };
     private static final String[] PROTO_FIELDS = {
             "Model", "DeviceCategory", "ScreenTypeValue", "ScreenType", "ScreenHeight", "ScreenWidth",
             "Sku", "SkuId", "FirmwareVersion", "DeviceAppVersion", "DeviceName", "ProductId",
@@ -76,7 +83,7 @@ public final class HeytapHealthHook {
     }
 
     public static void install(LoadPackageParam loadPackageParam) {
-        TargetVersion.check(SCOPE, loadPackageParam.packageName, -1, TARGET_VERSION_NAME);
+        TargetVersion.check(SCOPE, loadPackageParam.packageName, -1, TARGET_VERSION_NAMES);
         HookLog.info(SCOPE, "loading into " + loadPackageParam.packageName
                 + " process=" + loadPackageParam.processName);
         ClassLoader classLoader = loadPackageParam.classLoader;
@@ -184,21 +191,29 @@ public final class HeytapHealthHook {
     }
 
     private static void hookStoreHeaders(ClassLoader classLoader) {
-        final String key = "x1.d.E#storeHeaders";
+        final String key = "storeHeaders";
         try {
-            Class<?> type = Class.forName("x1.d", false, classLoader);
             Method target = null;
-            for (Method method : type.getDeclaredMethods()) {
-                Class<?>[] parameters = method.getParameterTypes();
-                if ("E".equals(method.getName()) && method.getReturnType() == TreeMap.class
-                        && parameters.length == 2 && parameters[0] == boolean.class
-                        && parameters[1] == boolean.class) {
-                    target = method;
+            for (String className : HEADER_CLASS_CANDIDATES) {
+                Class<?> type = Reflect.findClass(classLoader, className);
+                if (type == null) {
+                    continue;
+                }
+                for (Method method : type.getDeclaredMethods()) {
+                    Class<?>[] parameters = method.getParameterTypes();
+                    if (method.getReturnType() == TreeMap.class
+                            && parameters.length == 2 && parameters[0] == boolean.class
+                            && parameters[1] == boolean.class) {
+                        target = method;
+                        break;
+                    }
+                }
+                if (target != null) {
                     break;
                 }
             }
             if (target == null) {
-                throw new NoSuchMethodException("x1.d.E(boolean,boolean)");
+                throw new NoSuchMethodException("store header builder (boolean,boolean)->TreeMap");
             }
             XposedBridge.hookMethod(target, new XC_MethodHook() {
                 @Override
@@ -303,26 +318,35 @@ public final class HeytapHealthHook {
     // ---------------------------------------------------------------------
 
     private static void hookDeviceInfo(ClassLoader classLoader) {
-        final String key = "p0.a#deviceInfo";
+        final String key = "deviceInfo";
         try {
-            Class<?> type = Class.forName(
-                    "com.heytap.health.watchface.business.store.p0", false, classLoader);
             Method target = null;
-            for (Method method : type.getDeclaredMethods()) {
-                if ("a".equals(method.getName()) && method.getParameterTypes().length == 1) {
-                    target = method;
+            for (String className : DEVICE_INFO_CLASS_CANDIDATES) {
+                Class<?> type = Reflect.findClass(classLoader, className);
+                if (type == null) {
+                    continue;
+                }
+                for (Method method : type.getDeclaredMethods()) {
+                    Class<?> returnType = method.getReturnType();
+                    if ("a".equals(method.getName()) && method.getParameterTypes().length == 1
+                            && returnType != void.class && !returnType.isPrimitive()) {
+                        target = method;
+                        break;
+                    }
+                }
+                if (target != null) {
                     break;
                 }
             }
             if (target == null) {
-                throw new NoSuchMethodException("p0.a(Proto$DeviceInfo)");
+                throw new NoSuchMethodException("store deviceInfo bean converter");
             }
             XposedBridge.hookMethod(target, new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) {
                     Object bean = param.getResult();
                     if (bean == null) {
-                        HookLog.info(SCOPE, "deviceInfo: p0.a returned null");
+                        HookLog.info(SCOPE, "deviceInfo: converter returned null");
                         return;
                     }
                     boolean first = DEVICE_CALLS.incrementAndGet() <= 3;

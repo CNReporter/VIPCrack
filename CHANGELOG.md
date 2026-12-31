@@ -7,6 +7,12 @@
 `## [X.Y.Z] - YYYY-MM-DD` 小节，推送 `vX.Y.Z` tag 时 CI 会原样截取该小节作为
 GitHub Release 说明。
 
+## [1.1.11] - 2027-01-01
+
+### Fixed
+
+- OPPO 健康 6.14.4：适配重命名后的商店请求头构建方法（`l71.a.p(boolean,boolean)`）与 H5 设备信息转换类（`store.n0`），修复设备型号 / 请求头伪装失效。
+
 ## [1.1.10] - 2027-01-01
 
 ### Changed

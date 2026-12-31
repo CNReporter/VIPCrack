@@ -1,6 +1,6 @@
 # VIPCrack
 
-[![Version](https://img.shields.io/badge/version-1.1.10-4B32C3.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1.11-4B32C3.svg)](CHANGELOG.md)
 [![Android](https://img.shields.io/badge/Android-8.1%2B-3DDC84.svg)](https://developer.android.com/about/versions/oreo)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -13,7 +13,7 @@
 | 项目 | 值 |
 | --- | --- |
 | 包名 / 入口 | `com.fuck.vipcrack` / `com.fuck.vipcrack.VIPCrackEntry` |
-| 当前版本 | 1.1.10（versionCode 18） |
+| 当前版本 | 1.1.11（versionCode 19） |
 | 系统 / ABI | Android 8.1+（API 27–35），仅 `arm64-v8a` |
 | 框架 | libxposed API 102，现代模块格式，`staticScope=true` |
 | 许可证 | [MIT](LICENSE) |
@@ -25,7 +25,7 @@
 | 云挂卡 | `com.boktime.steamx` | Java + arm64 原生 | `libapp.so` 指令签名 | 本地积分 `999999`、激活天数 `36500`、绿色“已激活”徽章 |
 | AppShare | `info.muge.appshare` | 纯 Java | `6.0.1.beta.1`（426） | MMKV 会员 / 试用 / 永久标记、会员描述、用户序列化、广告冷却、体检雷达、归档概览、推送权益 |
 | NewHook | `com.Lwely.vip` | 纯 Java | `3.1.8` / `3.1.2` | 仅管理器自身的授权状态与会员卡文案 |
-| OPPO 健康 | `com.heytap.health` | 纯 Java | `6.13.2` | 表盘付费状态改为 `pay=2`；可选设备型号与请求头伪装 |
+| OPPO 健康 | `com.heytap.health` | 纯 Java | `6.14.4`（兼容 `6.13.2`） | 表盘付费状态改为 `pay=2`；可选设备型号与请求头伪装 |
 
 作用域固定为上述 4 个包名：`META-INF/xposed/scope.list` 静态声明候选列表，`ScopePolicy` 在运行时二次校验，清单外进程（包括 `com.njh.biubiu`）不会进入 Hook 分发。`staticScope=true` 不是只读锁，官方 LSPosed 管理器仍可逐项取消勾选；如需增减目标，必须同时修改 `scope.list`、`ScopePolicy`、入口分发与测试后重新构建。
 
