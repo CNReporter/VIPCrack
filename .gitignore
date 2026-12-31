@@ -20,9 +20,7 @@ local.properties
 *.keystore
 *.jks
 key.properties
-# The project-wide release identity is intentionally versioned so local and
-# GitHub Actions builds always produce APKs signed by the same key.
-!signing/vipcrack-release.jks
+keystore.properties
 
 # OS / editor junk
 .DS_Store

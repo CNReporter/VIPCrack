@@ -1,6 +1,6 @@
 # VIPCrack
 
-[![Version](https://img.shields.io/badge/version-1.1.4-4B32C3.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1.5-4B32C3.svg)](CHANGELOG.md)
 [![Android](https://img.shields.io/badge/Android-8.1%2B-3DDC84.svg)](https://developer.android.com/about/versions/oreo)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -13,7 +13,7 @@
 | 项目 | 值 |
 | --- | --- |
 | 包名 / 入口 | `com.fuck.vipcrack` / `com.fuck.vipcrack.VIPCrackEntry` |
-| 当前版本 | 1.1.4（versionCode 12） |
+| 当前版本 | 1.1.5（versionCode 13） |
 | 系统 / ABI | Android 8.1+（API 27–35），仅 `arm64-v8a` |
 | 框架 | libxposed API 102，现代模块格式，`staticScope=true` |
 | 许可证 | [MIT](LICENSE) |
@@ -57,7 +57,7 @@
 
 ## 签名与发布
 
-Release 构建使用 `signing/` 中的项目统一发布密钥，本地与 CI 共用，详见 [signing/README.md](signing/README.md)。可用 `VIPCRACK_STORE_FILE`、`VIPCRACK_STORE_PASSWORD`、`VIPCRACK_KEY_ALIAS`、`VIPCRACK_KEY_PASSWORD` 环境变量覆盖默认配置。
+Release 构建使用固定的项目发布密钥：CI 从 GitHub Secrets 注入，本地使用 `signing/` 下的密钥文件（不入库）或 `VIPCRACK_STORE_FILE`、`VIPCRACK_STORE_PASSWORD`、`VIPCRACK_KEY_ALIAS`、`VIPCRACK_KEY_PASSWORD` 环境变量，详见 [signing/README.md](signing/README.md)。缺少密钥时 `release` 构建回退 debug 签名，仅作编译检查。
 
 - 1.1.1 及更早版本使用 debug 签名，升级到 1.1.2+ 需先卸载旧版，再在 LSPosed 中重新启用并勾选目标。
 - [android-ci.yml](.github/workflows/android-ci.yml)：push 到 `main` 时运行单测、lint 与 Release 构建。

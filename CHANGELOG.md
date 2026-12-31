@@ -7,6 +7,13 @@
 `## [X.Y.Z] - YYYY-MM-DD` 小节，推送 `vX.Y.Z` tag 时 CI 会原样截取该小节作为
 GitHub Release 说明。
 
+## [1.1.5] - 2027-01-01
+
+### Changed
+
+- 发布密钥 `vipcrack-release.jks` 与 `keystore.properties` 移出仓库并加入 `.gitignore`；发布工作流改从 GitHub Secrets 注入签名（`VIPCRACK_KEYSTORE_B64`、`VIPCRACK_STORE_PASSWORD`、`VIPCRACK_KEY_PASSWORD`），本机保留密钥文件即可保持同一签名。
+- 本机或 CI 缺少密钥时 `release` 构建回退 debug 签名，仅用于编译检查。
+
 ## [1.1.4] - 2027-01-01
 
 ### Changed

@@ -15,6 +15,14 @@ def signingValue = { String key, String environmentKey ->
             : signingProperties.getProperty(key)
 }
 
+// Keystore and passwords are not tracked. Local developers keep them under
+// signing/ (ignored) or pass VIPCRACK_* environment variables; the release
+// workflow injects them from GitHub Secrets. Builds without them (e.g. CI on
+// pull requests) fall back to the debug key so compilation can still be checked.
+def releaseStorePassword = signingValue('storePassword', 'VIPCRACK_STORE_PASSWORD')
+def releaseKeyPassword = signingValue('keyPassword', 'VIPCRACK_KEY_PASSWORD')
+def hasReleaseKey = releaseStorePassword && releaseKeyPassword
+
 android {
     namespace = 'com.fuck.vipcrack'
     compileSdk = 36
@@ -24,8 +32,8 @@ android {
         applicationId = 'com.fuck.vipcrack'
         minSdk = 27
         targetSdk = 35
-        versionCode = 12
-        versionName = '1.1.4'
+        versionCode = 13
+        versionName = '1.1.5'
 
         ndk {
             // The YunGuaKa inline hook and its offsets are arm64-only.
@@ -69,7 +77,7 @@ android {
         release {
             minifyEnabled = false
             shrinkResources = false
-            signingConfig = signingConfigs.release
+            signingConfig = hasReleaseKey ? signingConfigs.release : signingConfigs.debug
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
                     'proguard-rules.pro'
         }

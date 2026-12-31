@@ -68,6 +68,29 @@ jobs:
           fi
           cat "$notes"
 
+      - name: Prepare release signing key
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.VIPCRACK_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.VIPCRACK_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.VIPCRACK_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_B64}" ] || [ -z "${STORE_PASSWORD}" ] || [ -z "${KEY_PASSWORD}" ]; then
+            echo "Missing release signing secrets: VIPCRACK_KEYSTORE_B64, VIPCRACK_STORE_PASSWORD, VIPCRACK_KEY_PASSWORD" >&2
+            exit 1
+          fi
+          key="${RUNNER_TEMP}/vipcrack-release.jks"
+          printf '%s' "${KEYSTORE_B64}" | base64 -d > "${key}"
+          echo "::add-mask::${STORE_PASSWORD}"
+          echo "::add-mask::${KEY_PASSWORD}"
+          {
+            echo "VIPCRACK_STORE_FILE=${key}"
+            echo "VIPCRACK_STORE_PASSWORD=${STORE_PASSWORD}"
+            echo "VIPCRACK_KEY_ALIAS=vipcrack"
+            echo "VIPCRACK_KEY_PASSWORD=${KEY_PASSWORD}"
+          } >> "${GITHUB_ENV}"
+
       - name: Make gradlew executable
         run: chmod +x gradlew
 
