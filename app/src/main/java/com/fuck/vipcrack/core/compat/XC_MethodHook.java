@@ -18,7 +18,6 @@ public abstract class XC_MethodHook implements XposedInterface.Hooker {
         public final Object thisObject;
         public final Object[] args;
         private Object result;
-        private Throwable throwable;
         private boolean returnEarly;
 
         private MethodHookParam(Executable method, Object thisObject, Object[] args) {
@@ -34,14 +33,6 @@ public abstract class XC_MethodHook implements XposedInterface.Hooker {
         public void setResult(Object result) {
             this.result = result;
             this.returnEarly = true;
-        }
-
-        public Throwable getThrowable() {
-            return throwable;
-        }
-
-        public boolean hasThrowable() {
-            return throwable != null;
         }
     }
 
@@ -65,7 +56,6 @@ public abstract class XC_MethodHook implements XposedInterface.Hooker {
         try {
             result = chain.proceed(param.args);
         } catch (Throwable error) {
-            param.throwable = error;
             afterHookedMethod(param);
             if (param.returnEarly) {
                 return param.result;

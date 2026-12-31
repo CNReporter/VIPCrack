@@ -168,18 +168,18 @@ public final class HeytapHealthHook {
     }
 
     private static String[] headerConfigPaths() {
-        return new String[]{
-                sDataDir + "/files/" + HEADER_CFG_NAME,
-                sDeDataDir + "/files/" + HEADER_CFG_NAME,
-                HEADER_CFG_EXTERNAL
-        };
+        return configPaths(HEADER_CFG_NAME, HEADER_CFG_EXTERNAL);
     }
 
     private static String[] deviceConfigPaths() {
+        return configPaths(DEVICE_CFG_NAME, DEVICE_CFG_EXTERNAL);
+    }
+
+    private static String[] configPaths(String fileName, String external) {
         return new String[]{
-                sDataDir + "/files/" + DEVICE_CFG_NAME,
-                sDeDataDir + "/files/" + DEVICE_CFG_NAME,
-                DEVICE_CFG_EXTERNAL
+                sDataDir + "/files/" + fileName,
+                sDeDataDir + "/files/" + fileName,
+                external
         };
     }
 

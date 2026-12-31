@@ -1,6 +1,6 @@
 # VIPCrack
 
-[![Version](https://img.shields.io/badge/version-1.1.9-4B32C3.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1.10-4B32C3.svg)](CHANGELOG.md)
 [![Android](https://img.shields.io/badge/Android-8.1%2B-3DDC84.svg)](https://developer.android.com/about/versions/oreo)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -13,7 +13,7 @@
 | 项目 | 值 |
 | --- | --- |
 | 包名 / 入口 | `com.fuck.vipcrack` / `com.fuck.vipcrack.VIPCrackEntry` |
-| 当前版本 | 1.1.9（versionCode 17） |
+| 当前版本 | 1.1.10（versionCode 18） |
 | 系统 / ABI | Android 8.1+（API 27–35），仅 `arm64-v8a` |
 | 框架 | libxposed API 102，现代模块格式，`staticScope=true` |
 | 许可证 | [MIT](LICENSE) |
@@ -64,8 +64,8 @@ Release 构建使用固定的项目发布密钥：CI 从 GitHub Secrets 注入�
 - [release.yml](.github/workflows/release.yml)：推送 `vX.Y.Z` tag 时校验 tag 与 `versionName` 一致、`versionCode` 大于上一 tag，从 [CHANGELOG.md](CHANGELOG.md) 提取该版本小节作为 Release 说明，运行测试、lint、构建，校验签名指纹后发布 `VIPCrack-vX.Y.Z.apk` 与 `SHA256SUMS.txt`。
 
 ```bash
-git tag -a v1.1.9 -m "VIPCrack v1.1.9"
-git push origin main v1.1.9
+git tag -a vX.Y.Z -m "VIPCrack vX.Y.Z"
+git push origin main vX.Y.Z
 ```
 
 ### 发版前真机检查
@@ -132,10 +132,7 @@ adb logcat -s YunGuaKaCrack   # 云挂卡原生层
 
 版本号遵循 SemVer，唯一来源为 `app/build.gradle` 的 `versionCode`（每次严格 +1）与 `versionName`，发布 tag 为 `vX.Y.Z`。每次变更同步更新版本、README 当前版本与 `CHANGELOG.md`。
 
-- 更新日志简约凝练：每条只写结果，不写过程与重复说明，按 Added / Changed / Fixed / Removed 分类。
-- 每个版本必须有完整的 `## [X.Y.Z] - YYYY-MM-DD` 小节；tag 触发的发布流程会将该小节原样写入 GitHub Release 说明，因此不得省略或只写摘要。
-
-详细规范见 [CONTRIBUTING.md](CONTRIBUTING.md)，安全问题按 [SECURITY.md](SECURITY.md) 报告。
+更新日志简约凝练，每条只写结果；每版保留完整的 `## [X.Y.Z] - YYYY-MM-DD` 小节，tag 发布时该小节原样写入 GitHub Release 说明。完整规则见 [CONTRIBUTING.md](CONTRIBUTING.md)，安全问题按 [SECURITY.md](SECURITY.md) 报告。
 
 ## 许可证
 

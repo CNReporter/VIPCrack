@@ -36,7 +36,6 @@ public final class AppShareHook {
     private static final String KEY_IS_VIP = "2f629fa7908b159df22149c11088b46a";
     private static final String KEY_IS_TRIAL_VIP = "d0c33a4bcbb253670316d99e00a87b2c";
     private static final String KEY_IS_LIFETIME_VIP = "79a2d39f0720a13c9cfa837e6756cbc2";
-    private static final String KEY_VIP_LAST_UPDATE = "9a67b4c6cb6465debee203baf924fd85";
 
     /** Serialized java.lang.Boolean.TRUE in ObjectOutputStream format. */
     private static final byte[] SERIALIZED_TRUE = hex(

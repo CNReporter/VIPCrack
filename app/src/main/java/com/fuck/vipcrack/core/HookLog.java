@@ -30,17 +30,7 @@ public final class HookLog {
     }
 
     public static void info(String scope, String message) {
-        String line = "[" + scope + "] " + message;
-        try {
-            Log.i(TAG, line);
-        } catch (Throwable ignored) {
-            // Logcat may be unavailable in some early-boot or isolated processes.
-        }
-        try {
-            XposedBridge.log(TAG + ": " + line);
-        } catch (Throwable ignored) {
-            // Never let diagnostics break a hook.
-        }
+        write("[" + scope + "] " + message, null);
     }
 
     public static void once(String scope, String key, String message) {
@@ -63,16 +53,24 @@ public final class HookLog {
     }
 
     public static void error(String scope, String action, Throwable error) {
-        String line = "[" + scope + "] " + action + ": " + error;
+        write("[" + scope + "] " + action + ": " + error, error);
+    }
+
+    /** Mirrors one line to Logcat and the LSPosed log; diagnostics must never throw. */
+    private static void write(String line, Throwable error) {
         try {
-            Log.e(TAG, line, error);
+            if (error == null) {
+                Log.i(TAG, line);
+            } else {
+                Log.e(TAG, line, error);
+            }
         } catch (Throwable ignored) {
-            // See info().
+            // Logcat may be unavailable in some early-boot or isolated processes.
         }
         try {
-            XposedBridge.log(TAG + ": " + line);
+            XposedBridge.log(line);
         } catch (Throwable ignored) {
-            // See info().
+            // Never let diagnostics break a hook.
         }
     }
 }

@@ -32,8 +32,8 @@ android {
         applicationId = 'com.fuck.vipcrack'
         minSdk = 27
         targetSdk = 35
-        versionCode = 17
-        versionName = '1.1.9'
+        versionCode = 18
+        versionName = '1.1.10'
 
         ndk {
             // The YunGuaKa inline hook and its offsets are arm64-only.

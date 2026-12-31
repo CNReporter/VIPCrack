@@ -7,6 +7,13 @@
 `## [X.Y.Z] - YYYY-MM-DD` 小节，推送 `vX.Y.Z` tag 时 CI 会原样截取该小节作为
 GitHub Release 说明。
 
+## [1.1.10] - 2027-01-01
+
+### Changed
+
+- 清理冗余代码：移除未使用的兼容字段与常量，合并 `HookLog` 的重复日志逻辑，去除 LSPosed 日志中重复的 `VIPCrack` 前缀，合并 OPPO 健康配置路径构造。
+- 精简 README 与开发指南中的重复说明，发布命令示例改为通用版本占位 `vX.Y.Z`。
+
 ## [1.1.9] - 2027-01-01
 
 ### Security
