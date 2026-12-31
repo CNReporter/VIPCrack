@@ -1,6 +1,6 @@
 # VIPCrack
 
-[![Version](https://img.shields.io/badge/version-1.1.5-4B32C3.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1.9-4B32C3.svg)](CHANGELOG.md)
 [![Android](https://img.shields.io/badge/Android-8.1%2B-3DDC84.svg)](https://developer.android.com/about/versions/oreo)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -13,7 +13,7 @@
 | 项目 | 值 |
 | --- | --- |
 | 包名 / 入口 | `com.fuck.vipcrack` / `com.fuck.vipcrack.VIPCrackEntry` |
-| 当前版本 | 1.1.5（versionCode 13） |
+| 当前版本 | 1.1.9（versionCode 17） |
 | 系统 / ABI | Android 8.1+（API 27–35），仅 `arm64-v8a` |
 | 框架 | libxposed API 102，现代模块格式，`staticScope=true` |
 | 许可证 | [MIT](LICENSE) |
@@ -33,8 +33,8 @@
 
 1. LSPosed 按 `META-INF/xposed/java_init.list` 加载唯一入口 `VIPCrackEntry`（继承 `XposedModule`）。
 2. `onPackageReady()` 经 `ScopePolicy.supports()` 校验包名后分发到对应适配器，适配器各自隔离异常并经 `HookLog` 记录日志。
-3. `core/compat` 把 `XC_MethodHook` 风格回调转换为 libxposed API 102 拦截链；`HookLog` 同时写入 Logcat 与 LSPosed 日志（tag `VIPCrack`）。
-4. 云挂卡额外加载 `libyunguakacrack.so`：`dl_iterate_phdr` 等待 `libapp.so` 映射，校验入口指令字后安装 arm64 内联 trampoline，按响应对象改写 `AppState` 的积分、激活天数、状态颜色与徽章文案。
+3. `core/compat` 把 `XC_MethodHook` 风格回调转换为 libxposed API 102 拦截链；`HookLog` 同时写入 Logcat 与 LSPosed 日志（tag `VIPCrack`）。每个适配器在 `install` 开头经 `TargetVersion.check` 比对目标版本，与适配基准不符时只记录 `target version mismatch` 告警，仍继续安装 Hook。
+4. 云挂卡额外加载 `libyunguakacrack.so`：`dl_iterate_phdr` 等待 `libapp.so` 映射，输出其 ELF build-id，校验入口指令字后安装 arm64 内联 trampoline，按响应对象改写 `AppState` 的积分、激活天数、状态颜色与徽章文案。
 
 ## 构建
 
@@ -51,7 +51,7 @@
 ./gradlew clean testDebugUnitTest lintRelease assembleRelease   # Windows 用 gradlew.bat
 ```
 
-- 单测共 15 项，覆盖反射工具、作用域元数据与白名单、AppShare 状态策略与字节重写、NewHook 授权映射、OPPO 健康配置解析；设备端 Hook 效果需在 LSPosed 环境中验证。
+- 单测共 21 项，覆盖反射工具、作用域元数据与白名单、目标版本匹配策略、AppShare 状态策略与字节重写、NewHook 授权映射、OPPO 健康配置解析与取值转换；设备端 Hook 效果需在 LSPosed 环境中验证。
 - `lintRelease` 存在 error 时构建失败；libxposed API 以 `compileOnly` 引入，不打包进 APK。
 - Release APK 位于 `app/build/outputs/apk/release/app-release.apk`；Debug 构建使用 `.debug` 后缀，可与 Release 并存。
 
@@ -59,14 +59,24 @@
 
 Release 构建使用固定的项目发布密钥：CI 从 GitHub Secrets 注入，本地使用 `signing/` 下的密钥文件（不入库）或 `VIPCRACK_STORE_FILE`、`VIPCRACK_STORE_PASSWORD`、`VIPCRACK_KEY_ALIAS`、`VIPCRACK_KEY_PASSWORD` 环境变量，详见 [signing/README.md](signing/README.md)。缺少密钥时 `release` 构建回退 debug 签名，仅作编译检查。
 
-- 1.1.1 及更早版本使用 debug 签名，升级到 1.1.2+ 需先卸载旧版，再在 LSPosed 中重新启用并勾选目标。
-- [android-ci.yml](.github/workflows/android-ci.yml)：push 到 `main` 时运行单测、lint 与 Release 构建。
-- [release.yml](.github/workflows/release.yml)：推送 `vX.Y.Z` tag 时校验 tag 与 `versionName` 一致，从 [CHANGELOG.md](CHANGELOG.md) 提取该版本小节作为 Release 说明，运行测试、lint、构建，校验签名指纹后发布 `VIPCrack-vX.Y.Z.apk` 与 `SHA256SUMS.txt`。
+- 签名身份：1.1.1 及更早为 debug 签名，1.1.2–1.1.8 为旧发布密钥，1.1.9 起为新发布密钥（旧密钥曾进入公开历史，已废弃）。跨身份升级需先卸载旧版，再在 LSPosed 中重新启用并勾选目标。
+- [android-ci.yml](.github/workflows/android-ci.yml)：push 到 `main` 时运行单测、lint 与 Debug 构建，产物为 `VIPCrack-ci-debug`（不用于发布）。
+- [release.yml](.github/workflows/release.yml)：推送 `vX.Y.Z` tag 时校验 tag 与 `versionName` 一致、`versionCode` 大于上一 tag，从 [CHANGELOG.md](CHANGELOG.md) 提取该版本小节作为 Release 说明，运行测试、lint、构建，校验签名指纹后发布 `VIPCrack-vX.Y.Z.apk` 与 `SHA256SUMS.txt`。
 
 ```bash
-git tag -a v1.1.4 -m "VIPCrack v1.1.4"
-git push origin main v1.1.4
+git tag -a v1.1.9 -m "VIPCrack v1.1.9"
+git push origin main v1.1.9
 ```
+
+### 发版前真机检查
+
+CI 只验证单测、lint、构建与签名，Hook 的运行时效果需在真机（`arm64-v8a`、LSPosed 2.x）手动确认后再打 tag：
+
+1. 安装 Release APK，在 LSPosed 中启用 VIPCrack 并勾选四个目标，强停后重新打开。
+2. 逐个目标验证：云挂卡积分与激活徽章；AppShare 会员标记；NewHook 会员卡；OPPO 健康免费表盘与型号伪装开关。
+3. 执行 `adb logcat -s VIPCrack YunGuaKaCrack`，确认没有新增 `Hook FAILED`、`unexpected`、`not rewritten` 等失败日志。
+4. 确认信息页版本号正确，桌面图标隐藏 / 恢复可用。
+5. 在 tag 说明或 CHANGELOG 对应版本中记录验证用的设备型号、Android 版本、LSPosed 版本与目标应用版本。
 
 ## 安装与使用
 
@@ -98,8 +108,8 @@ adb logcat -s YunGuaKaCrack   # 云挂卡原生层
 | 现象 | 排查 |
 | --- | --- |
 | LSPosed 提示未激活 | 确认 LSPosed 支持 API 102、模块已启用；强停目标应用或重启设备 |
-| 云挂卡无变化 | 确认 `arm64-v8a`；查看 `YunGuaKaCrack` 是否报入口指令不匹配（目标 `libapp.so` 已更新） |
-| 适配器部分失效 | 查看 `[AppShare]` / `[NewHook]` / `[HeytapHealth]` 中的 `Hook FAILED`，通常为目标版本变化 |
+| 云挂卡无变化 | 确认 `arm64-v8a`；对比 `YunGuaKaCrack` 输出的 `libapp build-id` 是否变化，以及是否报入口指令不匹配 |
+| 适配器部分失效 | 查看 `[AppShare]` / `[NewHook]` / `[HeytapHealth]` 中的 `target version mismatch` 与 `Hook FAILED`，通常为目标版本变化 |
 | 桌面图标找不到 | 从通知恢复，或 `adb shell am start -n com.fuck.vipcrack/.ui.MainActivity` |
 | 构建提示缺少 NDK / CMake | 安装上表版本，或同步修改 `app/build.gradle` |
 

@@ -1,12 +1,5 @@
 package com.fuck.vipcrack.core;
 
-import com.fuck.vipcrack.module.AppShareHook;
-import com.fuck.vipcrack.module.HeytapHealthHook;
-import com.fuck.vipcrack.module.NewHookPatcher;
-import com.fuck.vipcrack.module.YunGuaKaHook;
-
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -15,11 +8,7 @@ import java.util.List;
  */
 public final class ScopePolicy {
 
-    public static final List<String> PACKAGES = Collections.unmodifiableList(Arrays.asList(
-            YunGuaKaHook.PACKAGE,
-            AppShareHook.PACKAGE,
-            NewHookPatcher.MODULE_PACKAGE,
-            HeytapHealthHook.PACKAGE));
+    public static final List<String> PACKAGES = TargetPackages.ALL;
 
     private ScopePolicy() {
     }

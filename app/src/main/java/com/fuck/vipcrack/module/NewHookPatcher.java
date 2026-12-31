@@ -6,6 +6,8 @@ import android.widget.TextView;
 
 import com.fuck.vipcrack.core.HookLog;
 import com.fuck.vipcrack.core.Reflect;
+import com.fuck.vipcrack.core.TargetPackages;
+import com.fuck.vipcrack.core.TargetVersion;
 import com.fuck.vipcrack.core.compat.LoadPackageParam;
 import com.fuck.vipcrack.core.compat.XC_MethodHook;
 import com.fuck.vipcrack.core.compat.XC_MethodReplacement;
@@ -30,7 +32,10 @@ import java.lang.reflect.Modifier;
  */
 public final class NewHookPatcher {
 
-    public static final String MODULE_PACKAGE = "com.Lwely.vip";
+    public static final String MODULE_PACKAGE = TargetPackages.NEWHOOK;
+
+    /** Target builds this adapter was verified against. */
+    static final String[] TARGET_VERSION_NAMES = {"3.1.8", "3.1.2"};
 
     private static final String SCOPE = "NewHook";
 
@@ -51,6 +56,7 @@ public final class NewHookPatcher {
         if (!MODULE_PACKAGE.equals(packageName)) {
             return;
         }
+        TargetVersion.check(SCOPE, packageName, -1, TARGET_VERSION_NAMES);
         HookLog.info(SCOPE, "========== load package=" + packageName
                 + " process=" + loadPackageParam.processName
                 + " classLoader=" + loadPackageParam.classLoader);

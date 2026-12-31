@@ -1,6 +1,9 @@
 package com.fuck.vipcrack.module;
 
 import com.fuck.vipcrack.core.HookLog;
+import com.fuck.vipcrack.core.TargetPackages;
+import com.fuck.vipcrack.core.TargetVersion;
+import com.fuck.vipcrack.core.compat.LoadPackageParam;
 import com.fuck.vipcrack.core.compat.XC_MethodHook;
 import com.fuck.vipcrack.core.compat.XposedBridge;
 
@@ -22,7 +25,11 @@ import java.lang.reflect.Modifier;
  */
 public final class AppShareHook {
 
-    public static final String PACKAGE = "info.muge.appshare";
+    public static final String PACKAGE = TargetPackages.APPSHARE;
+
+    /** Target build this adapter was verified against. */
+    static final String TARGET_VERSION_NAME = "6.0.1.beta.1";
+    static final long TARGET_VERSION_CODE = 426;
 
     private static final String SCOPE = "AppShare";
 
@@ -44,7 +51,10 @@ public final class AppShareHook {
     private AppShareHook() {
     }
 
-    public static void install(ClassLoader classLoader) {
+    public static void install(LoadPackageParam loadPackageParam) {
+        final ClassLoader classLoader = loadPackageParam.classLoader;
+        TargetVersion.check(SCOPE, loadPackageParam.packageName,
+                TARGET_VERSION_CODE, TARGET_VERSION_NAME);
         HookLog.info(SCOPE, "installing hooks for " + PACKAGE);
         installMmkv(classLoader);
         installSyncVipAdState(classLoader);

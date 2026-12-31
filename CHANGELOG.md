@@ -7,6 +7,43 @@
 `## [X.Y.Z] - YYYY-MM-DD` 小节，推送 `vX.Y.Z` tag 时 CI 会原样截取该小节作为
 GitHub Release 说明。
 
+## [1.1.9] - 2027-01-01
+
+### Security
+
+- 轮换发布签名密钥：旧密钥已进入公开仓库历史，新密钥仅存于 GitHub Secrets 与本机，发布工作流校验新指纹 `68:90:A6:…:47:87`。1.1.8 及更早的已装设备需卸载后安装 1.1.9+。
+
+### Changed
+
+- Android CI 改为构建并上传 Debug APK（`VIPCrack-ci-debug`），不再产出易与正式包混淆的 debug 签名 `release` 产物。
+
+## [1.1.8] - 2027-01-01
+
+### Fixed
+
+- OPPO 健康：单个错误类型的配置值不再中断其余配置项。
+- OPPO 健康：自动创建默认请求头配置时同时检查设备保护存储路径，不再遮挡该路径下的用户配置。
+- OPPO 健康：H5 设备配置路径按目标应用实际的 dataDir / deviceProtectedDataDir 解析，兼容非主用户。
+- 信息页：权限申请期间 Activity 重建后保留“隐藏桌面图标”的待处理状态。
+
+## [1.1.7] - 2027-01-01
+
+### Added
+
+- 新增 `core.TargetVersion`：各适配器安装前比对目标应用版本，与适配基准不符时记录 `target version mismatch` 告警并继续安装。
+- 云挂卡原生层在找到 `libapp.so` 时输出其 ELF build-id，便于判断目标构建是否变化。
+
+### Changed
+
+- AppShare、NewHook、OPPO 健康在类顶部声明 `TARGET_VERSION_*` 适配基准；YunGuaKa 记录实际应用版本作为诊断信息。
+
+## [1.1.6] - 2027-01-01
+
+### Changed
+
+- 目标包名常量收敛到 `core.TargetPackages`，`ScopePolicy` 不再依赖 `module` 包。
+- 发布工作流新增 `versionCode` 必须大于上一 tag 的校验；README 补充“发版前真机检查”。
+
 ## [1.1.5] - 2027-01-01
 
 ### Changed

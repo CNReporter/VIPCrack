@@ -10,6 +10,7 @@
 #include <unistd.h>
 
 #include <atomic>
+#include <cstdio>
 
 namespace {
 
@@ -257,6 +258,52 @@ uintptr_t FindLibApp() {
     return context.base;
 }
 
+// Reads the GNU build ID from the ELF notes of the mapped libapp.so and logs
+// it once. The ID identifies the exact target build the offsets belong to.
+void LogBuildId(uintptr_t base) {
+    const auto *ehdr = reinterpret_cast<const Elf64_Ehdr *>(base);
+    if (ehdr->e_ident[EI_MAG0] != ELFMAG0 || ehdr->e_ident[EI_MAG1] != ELFMAG1 ||
+        ehdr->e_ident[EI_MAG2] != ELFMAG2 || ehdr->e_ident[EI_MAG3] != ELFMAG3 ||
+        ehdr->e_ident[EI_CLASS] != ELFCLASS64) {
+        __android_log_print(ANDROID_LOG_WARN, kTAG, "libapp is not an ELF64 image");
+        return;
+    }
+    const auto *phdrs = reinterpret_cast<const Elf64_Phdr *>(base + ehdr->e_phoff);
+    for (uint16_t i = 0; i < ehdr->e_phnum; ++i) {
+        const Elf64_Phdr &phdr = phdrs[i];
+        if (phdr.p_type != PT_NOTE) {
+            continue;
+        }
+        const auto *note = reinterpret_cast<const uint8_t *>(base + phdr.p_vaddr);
+        uintptr_t offset = 0;
+        while (offset + sizeof(Elf64_Nhdr) <= phdr.p_memsz) {
+            const auto *nhdr = reinterpret_cast<const Elf64_Nhdr *>(note + offset);
+            const uintptr_t name_size = (nhdr->n_namesz + 3u) & ~static_cast<uintptr_t>(3u);
+            const uintptr_t desc_size = (nhdr->n_descsz + 3u) & ~static_cast<uintptr_t>(3u);
+            const uintptr_t desc_offset = offset + sizeof(Elf64_Nhdr) + name_size;
+            if (desc_offset + desc_size > phdr.p_memsz) {
+                break;
+            }
+            const char *name = reinterpret_cast<const char *>(note + offset + sizeof(Elf64_Nhdr));
+            if (nhdr->n_type == NT_GNU_BUILD_ID && nhdr->n_namesz == 3 &&
+                name[0] == 'G' && name[1] == 'N' && name[2] == 'U') {
+                const size_t bytes = nhdr->n_descsz > 32 ? 32 : nhdr->n_descsz;
+                char hex[2 * 32 + 1];
+                for (size_t b = 0; b < bytes; ++b) {
+                    std::snprintf(hex + b * 2, 3, "%02x", note[desc_offset + b]);
+                }
+                hex[bytes * 2] = '\0';
+                __android_log_print(ANDROID_LOG_INFO, kTAG,
+                                    "libapp build-id=%s base=%p", hex,
+                                    reinterpret_cast<void *>(base));
+                return;
+            }
+            offset = desc_offset + desc_size;
+        }
+    }
+    __android_log_print(ANDROID_LOG_INFO, kTAG, "libapp build-id not found");
+}
+
 bool InstallHook(uintptr_t base) {
     auto *target = reinterpret_cast<uint32_t *>(base + kRxSetter);
     const uintptr_t relay = reinterpret_cast<uintptr_t>(&rx_relay);
@@ -319,9 +366,14 @@ bool InstallHook(uintptr_t base) {
 void *Worker(void *) {
     __android_log_print(ANDROID_LOG_INFO, kTAG, "native worker started");
     bool reported_layout = false;
+    bool reported_build = false;
     for (;;) {
         const uintptr_t base = FindLibApp();
         if (base != 0) {
+            if (!reported_build) {
+                reported_build = true;
+                LogBuildId(base);
+            }
             const auto *target = reinterpret_cast<const uint32_t *>(base + kRxSetter);
             const uint32_t first_word = *target;
             if (first_word == kRxSetterFirstWord) {

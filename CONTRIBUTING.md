@@ -24,6 +24,7 @@
 5. 不引入无关第三方依赖（仅 Android Framework、`compileOnly` 的 libxposed API、测试用 JUnit 4）。
 6. 纯逻辑（状态映射、配置解析、字节重写）补充 JUnit 测试；设备端改动在变更说明中注明目标版本与验证结果。
 7. 已升级版本并更新 README 与 `CHANGELOG.md`。
+8. 涉及 Hook 行为的改动已按 README“发版前真机检查”在设备上验证。
 
 ## 版本与更新日志规则
 
@@ -32,7 +33,7 @@
 - **MAJOR**：不兼容变更，如包名、入口、作用域语义变化，删除适配器或提高最低系统版本。
 - **MINOR**：向后兼容的新能力，如新增适配器、新作用域、新增可选配置。
 - **PATCH**：修复与维护，如 Hook 修正、资源、构建配置与文档更新。未达 MAJOR / MINOR 的变更至少递增 PATCH。
-- 每次更新 `versionCode` 严格 +1，`versionName` 递增；发布 tag 为 `vX.Y.Z`（与 `versionName` 完全一致）。
+- 每次更新 `versionCode` 严格 +1，`versionName` 递增；发布 tag 为 `vX.Y.Z`（与 `versionName` 完全一致），`release.yml` 会校验其大于上一 tag 的 `versionCode`。
 
 每次更新必须同步：
 
@@ -50,6 +51,7 @@
 
 - Java 17 语法，4 空格缩进，UTF-8，LF。
 - 适配器独立成类并暴露 `install(...)`；入口只做校验与分发。
+- 每个适配器在类顶部声明 `TARGET_VERSION_*` 适配基准，并在 `install` 开头调用 `TargetVersion.check(...)`；版本不符只告警不跳过。
 - Hook 统一使用 `core/compat` 与真实反射对象，不引入 legacy Xposed API。
 - 日志统一使用 `HookLog`，高频回调使用 `limited` / `once`；先完成状态改写，再记录诊断日志。
 - 注释解释设计原因与版本适配点。

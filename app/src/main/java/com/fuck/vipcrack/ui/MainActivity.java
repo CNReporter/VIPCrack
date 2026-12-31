@@ -42,6 +42,7 @@ public final class MainActivity extends Activity {
     private static final int MATCH_PARENT = ViewGroup.LayoutParams.MATCH_PARENT;
     private static final int WRAP_CONTENT = ViewGroup.LayoutParams.WRAP_CONTENT;
     private static final int REQUEST_NOTIFICATION_PERMISSION = 1001;
+    private static final String STATE_PENDING_LAUNCHER_HIDE = "pending_launcher_hide";
 
     private Button launcherToggleButton;
     private TextView launcherStatus;
@@ -50,6 +51,8 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        pendingLauncherHide = savedInstanceState != null
+                && savedInstanceState.getBoolean(STATE_PENDING_LAUNCHER_HIDE, false);
 
         final ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -99,6 +102,12 @@ public final class MainActivity extends Activity {
         if (launcherToggleButton != null) {
             refreshLauncherUi();
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_PENDING_LAUNCHER_HIDE, pendingLauncherHide);
     }
 
     // ------------------------------------------------------------------

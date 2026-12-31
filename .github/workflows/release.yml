@@ -49,6 +49,24 @@ jobs:
           test "${GITHUB_REF_NAME}" = "v${version_name}"
           echo "Release ${GITHUB_REF_NAME} (versionCode ${version_code})"
 
+      - name: Verify versionCode increases
+        shell: bash
+        run: |
+          set -euo pipefail
+          version_code="$(sed -n 's/^[[:space:]]*versionCode = \([0-9][0-9]*\)/\1/p' app/build.gradle)"
+          previous_tag="$(git tag -l 'v*' --sort=-v:refname | grep -vxF "${GITHUB_REF_NAME}" | head -n 1 || true)"
+          if [ -z "${previous_tag}" ]; then
+            echo "No previous release tag; skipping versionCode comparison"
+            exit 0
+          fi
+          previous_code="$(git show "${previous_tag}:app/build.gradle" | sed -n 's/^[[:space:]]*versionCode = \([0-9][0-9]*\)/\1/p')"
+          test -n "${previous_code}"
+          echo "versionCode: ${previous_tag}=${previous_code} -> ${GITHUB_REF_NAME}=${version_code}"
+          if [ "${version_code}" -le "${previous_code}" ]; then
+            echo "versionCode must increase: ${version_code} <= ${previous_code} (${previous_tag})" >&2
+            exit 1
+          fi
+
       - name: Extract release notes from CHANGELOG
         shell: bash
         run: |
@@ -105,7 +123,7 @@ jobs:
           apksigner="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}/build-tools/36.0.0/apksigner"
           "$apksigner" verify --verbose --print-certs "$apk"
 
-          expected="95bf1c7620c431b5a6b603a85a61079021faf18af2775a5ecb2066ed69fbad1d"
+          expected="6890a605f5c05b7cae810101df37279a5d1a90349afeaebd0b1083165fb14787"
           actual="$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 | tr -d '\r')"
           test "${actual}" = "${expected}"
           echo "Signer SHA-256: ${actual}"

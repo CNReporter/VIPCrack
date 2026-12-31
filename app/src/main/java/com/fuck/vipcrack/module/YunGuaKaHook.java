@@ -1,6 +1,8 @@
 package com.fuck.vipcrack.module;
 
 import com.fuck.vipcrack.core.HookLog;
+import com.fuck.vipcrack.core.TargetPackages;
+import com.fuck.vipcrack.core.TargetVersion;
 import com.fuck.vipcrack.core.compat.LoadPackageParam;
 
 
@@ -16,7 +18,7 @@ import com.fuck.vipcrack.core.compat.LoadPackageParam;
  */
 public final class YunGuaKaHook {
 
-    public static final String PACKAGE = "com.boktime.steamx";
+    public static final String PACKAGE = TargetPackages.YUNGUAKA;
 
     private static final String SCOPE = "YunGuaKa";
     private static final String NATIVE_LIBRARY = "yunguakacrack";
@@ -25,6 +27,8 @@ public final class YunGuaKaHook {
     }
 
     public static void install(LoadPackageParam loadPackageParam) {
+        // No fixed app-version baseline: the native library checks libapp.so itself.
+        TargetVersion.check(SCOPE, loadPackageParam.packageName, -1);
         try {
             // LSPosed resolves the module APK's native library directory for the
             // module class loader. Only arm64-v8a is packaged.

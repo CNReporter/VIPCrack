@@ -5,6 +5,8 @@ import android.os.Process;
 
 import com.fuck.vipcrack.core.HookLog;
 import com.fuck.vipcrack.core.Reflect;
+import com.fuck.vipcrack.core.TargetPackages;
+import com.fuck.vipcrack.core.TargetVersion;
 import com.fuck.vipcrack.core.compat.LoadPackageParam;
 import com.fuck.vipcrack.core.compat.XC_MethodHook;
 import com.fuck.vipcrack.core.compat.XposedBridge;
@@ -41,7 +43,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 @SuppressLint("SdCardPath")
 public final class HeytapHealthHook {
 
-    public static final String PACKAGE = "com.heytap.health";
+    public static final String PACKAGE = TargetPackages.HEYTAP_HEALTH;
+
+    /** Target build this adapter was verified against. */
+    static final String TARGET_VERSION_NAME = "6.13.2";
 
     private static final String SCOPE = "HeytapHealth";
     private static final int PAY_STATUS_FREE = 2;
@@ -55,11 +60,9 @@ public final class HeytapHealthHook {
             "/sdcard/Android/data/com.heytap.health/files/heytap_fuck_headers.txt";
     private static final String DEFAULT_HEADER_CFG =
             "deviceModel=OWW261\nskuCode=OWW261/00000011\n";
-    private static final String[] DEVICE_CFG_PATHS = {
-            "/data/user/0/com.heytap.health/files/heytap_fuck_cfg.txt",
-            "/data/user_de/0/com.heytap.health/files/heytap_fuck_cfg.txt",
-            "/sdcard/Android/data/com.heytap.health/files/heytap_fuck_cfg.txt"
-    };
+    private static final String DEVICE_CFG_NAME = "heytap_fuck_cfg.txt";
+    private static final String DEVICE_CFG_EXTERNAL =
+            "/sdcard/Android/data/com.heytap.health/files/" + DEVICE_CFG_NAME;
     private static final String[] PROTO_FIELDS = {
             "Model", "DeviceCategory", "ScreenTypeValue", "ScreenType", "ScreenHeight", "ScreenWidth",
             "Sku", "SkuId", "FirmwareVersion", "DeviceAppVersion", "DeviceName", "ProductId",
@@ -73,6 +76,7 @@ public final class HeytapHealthHook {
     }
 
     public static void install(LoadPackageParam loadPackageParam) {
+        TargetVersion.check(SCOPE, loadPackageParam.packageName, -1, TARGET_VERSION_NAME);
         HookLog.info(SCOPE, "loading into " + loadPackageParam.packageName
                 + " process=" + loadPackageParam.processName);
         ClassLoader classLoader = loadPackageParam.classLoader;
@@ -132,12 +136,13 @@ public final class HeytapHealthHook {
             HookLog.error(SCOPE, "HEADERCFG appInfo error", error);
         }
         try {
-            File internal = new File(sDataDir + "/files/" + HEADER_CFG_NAME);
-            File external = new File(HEADER_CFG_EXTERNAL);
-            if ((internal.exists() && internal.length() > 0)
-                    || (external.exists() && external.length() > 0)) {
-                return;
+            for (String path : headerConfigPaths()) {
+                File existing = new File(path);
+                if (existing.isFile() && existing.length() > 0) {
+                    return;
+                }
             }
+            File internal = new File(sDataDir + "/files/" + HEADER_CFG_NAME);
             File directory = internal.getParentFile();
             if (directory != null && !directory.exists()) {
                 directory.mkdirs();
@@ -167,6 +172,14 @@ public final class HeytapHealthHook {
                 sDataDir + "/files/" + HEADER_CFG_NAME,
                 sDeDataDir + "/files/" + HEADER_CFG_NAME,
                 HEADER_CFG_EXTERNAL
+        };
+    }
+
+    private static String[] deviceConfigPaths() {
+        return new String[]{
+                sDataDir + "/files/" + DEVICE_CFG_NAME,
+                sDeDataDir + "/files/" + DEVICE_CFG_NAME,
+                DEVICE_CFG_EXTERNAL
         };
     }
 
@@ -339,7 +352,7 @@ public final class HeytapHealthHook {
 
     private static String applyDeviceConfig(Object bean) throws Exception {
         StringBuilder applied = new StringBuilder();
-        for (String path : DEVICE_CFG_PATHS) {
+        for (String path : deviceConfigPaths()) {
             List<String[]> entries = new ArrayList<String[]>();
             for (String line : readConfigLines(path)) {
                 String[] pair = splitConfigLine(line);
@@ -359,18 +372,9 @@ public final class HeytapHealthHook {
                             || method.getParameterTypes().length != 1) {
                         continue;
                     }
-                    Class<?> parameterType = method.getParameterTypes()[0];
-                    Object argument;
-                    if (parameterType == int.class || parameterType == Integer.class) {
-                        argument = Integer.valueOf(value);
-                    } else if (parameterType == long.class || parameterType == Long.class) {
-                        argument = Long.valueOf(value);
-                    } else if (parameterType == boolean.class || parameterType == Boolean.class) {
-                        argument = Boolean.valueOf(value);
-                    } else {
-                        argument = value;
-                    }
+                    // Conversion errors are per-entry; the rest of the config still applies.
                     try {
+                        Object argument = convertConfigValue(method.getParameterTypes()[0], value);
                         method.invoke(bean, argument);
                         applied.append(key).append('=').append(value).append(';');
                     } catch (Throwable error) {
@@ -382,6 +386,20 @@ public final class HeytapHealthHook {
             break;
         }
         return applied.toString();
+    }
+
+    // Package-private: covered directly by HeytapConfigPolicyTest.
+    static Object convertConfigValue(Class<?> parameterType, String value) {
+        if (parameterType == int.class || parameterType == Integer.class) {
+            return Integer.valueOf(value);
+        }
+        if (parameterType == long.class || parameterType == Long.class) {
+            return Long.valueOf(value);
+        }
+        if (parameterType == boolean.class || parameterType == Boolean.class) {
+            return Boolean.valueOf(value);
+        }
+        return value;
     }
 
     private static String dumpBean(Object bean) {

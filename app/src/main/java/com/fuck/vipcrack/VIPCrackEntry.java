@@ -52,7 +52,7 @@ public final class VIPCrackEntry extends XposedModule {
         if (YunGuaKaHook.PACKAGE.equals(packageName)) {
             YunGuaKaHook.install(loadPackageParam);
         } else if (AppShareHook.PACKAGE.equals(packageName)) {
-            AppShareHook.install(loadPackageParam.classLoader);
+            AppShareHook.install(loadPackageParam);
         } else if (NewHookPatcher.MODULE_PACKAGE.equals(packageName)) {
             NewHookPatcher.install(loadPackageParam);
         } else if (HeytapHealthHook.PACKAGE.equals(packageName)) {
