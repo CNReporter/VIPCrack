@@ -8,7 +8,7 @@
 
     <string name="ui_section_launcher">桌面图标</string>
     <string name="ui_launcher_title">隐藏桌面图标</string>
-    <string name="ui_launcher_desc">隐藏后从桌面与抽屉移除 VIPCrack 图标；应用本身仍保持可用，通知栏会保留打开应用与恢复桌面图标的入口。Android 13 及以上需要通知权限。</string>
+    <string name="ui_launcher_desc">隐藏后从桌面与抽屉移除 VIPCrack 图标；应用仍可从 LSPosed、系统设置与通知栏打开，通知栏同时提供恢复桌面图标的入口。Android 13 及以上需要通知权限。</string>
     <string name="ui_launcher_status_visible">当前状态：桌面图标可见</string>
     <string name="ui_launcher_status_hidden">当前状态：桌面图标已隐藏</string>
     <string name="launcher_hide">隐藏桌面图标</string>

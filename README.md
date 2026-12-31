@@ -1,6 +1,6 @@
 # VIPCrack
 
-[![Version](https://img.shields.io/badge/version-1.1.11-4B32C3.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1.12-4B32C3.svg)](CHANGELOG.md)
 [![Android](https://img.shields.io/badge/Android-8.1%2B-3DDC84.svg)](https://developer.android.com/about/versions/oreo)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -13,7 +13,7 @@
 | 项目 | 值 |
 | --- | --- |
 | 包名 / 入口 | `com.fuck.vipcrack` / `com.fuck.vipcrack.VIPCrackEntry` |
-| 当前版本 | 1.1.11（versionCode 19） |
+| 当前版本 | 1.1.12（versionCode 20） |
 | 系统 / ABI | Android 8.1+（API 27–35），仅 `arm64-v8a` |
 | 框架 | libxposed API 102，现代模块格式，`staticScope=true` |
 | 许可证 | [MIT](LICENSE) |
@@ -82,7 +82,7 @@ CI 只验证单测、lint、构建与签名，Hook 的运行时效果需在真�
 
 1. 安装 APK，需 Android 8.1+、`arm64-v8a` 及支持 libxposed API 102 的 LSPosed 2.x（官方 2.2.3 已验证）。
 2. 在 LSPosed 中启用 VIPCrack 并保持目标应用为勾选状态，然后强制停止并重新打开目标应用；仍提示未激活时重启设备。
-3. 信息页“桌面图标”卡片可隐藏或恢复桌面入口：隐藏仅禁用 `LauncherActivity` 别名，并发布持续通知提供打开应用与“恢复图标”入口。Android 13+ 需要通知权限，通知被拒绝或关闭时不会隐藏图标。
+3. 信息页“桌面图标”卡片可隐藏或恢复桌面入口：隐藏仅禁用 `LauncherActivity` 别名，始终启用的 `ModuleInfoActivity`（`ACTION_MAIN` + `CATEGORY_INFO`）让 LSPosed、系统设置等仍可通过启动 Intent 打开模块，且不会在桌面显示图标；同时发布持续通知提供打开应用与“恢复图标”入口。Android 13+ 需要通知权限，通知被拒绝或关闭时不会隐藏图标。
 4. 找不到图标时点按通知恢复，或执行 `adb shell am start -n com.fuck.vipcrack/.ui.MainActivity` 后恢复。
 
 ## OPPO 健康配置

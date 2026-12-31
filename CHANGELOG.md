@@ -7,6 +7,12 @@
 `## [X.Y.Z] - YYYY-MM-DD` 小节，推送 `vX.Y.Z` tag 时 CI 会原样截取该小节作为
 GitHub Release 说明。
 
+## [1.1.12] - 2027-01-01
+
+### Fixed
+
+- 隐藏桌面图标后，LSPosed 等通过 `getLaunchIntentForPackage` 打开模块的入口失效；新增始终启用的 `ModuleInfoActivity`（`ACTION_MAIN` + `CATEGORY_INFO`）别名，桌面不显示图标但外部入口保持可用。
+
 ## [1.1.11] - 2027-01-01
 
 ### Fixed
