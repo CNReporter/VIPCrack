@@ -7,6 +7,23 @@
 `## [X.Y.Z] - YYYY-MM-DD` 小节，推送 `vX.Y.Z` tag 时 CI 会原样截取该小节作为
 GitHub Release 说明。
 
+## [1.2.3] - 2027-01-01
+
+### Changed
+
+- 主页与设置页顶部增加额外留白，不再紧贴状态栏。
+- 作者改为 `Leon`（设置页项目信息、README、LICENSE）。
+
+### Fixed
+
+- 经典底栏去除玻璃自带的 1px 边缘高亮线，仅保留 SaltUI `GlassEffect.Blur` 模糊与柔和投影；内容滚动时可从底栏下方模糊透出。
+
+## [1.2.2] - 2027-01-01
+
+### Fixed
+
+- 经典底栏不再使用半透明底色，改为 SaltUI `GlassEffect.Blur` 玻璃模糊 + 投影，视觉与 Salt Player 经典底栏一致。
+
 ## [1.2.1] - 2027-01-01
 
 ### Added

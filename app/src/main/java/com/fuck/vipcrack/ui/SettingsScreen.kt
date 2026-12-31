@@ -17,6 +17,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import com.fuck.vipcrack.BuildConfig
 import com.moriafly.salt.ui.ItemButton
 import com.moriafly.salt.ui.ItemCheck
@@ -94,6 +95,7 @@ fun SettingsScreen(
             .verticalScroll(rememberScrollState())
     ) {
         Spacer(Modifier.height(contentPadding.calculateTopPadding()))
+        Spacer(Modifier.height(14.dp))
 
         ScreenCard(header = "外观") {
             ItemCheck(
@@ -204,7 +206,7 @@ fun SettingsScreen(
                 )
                 LabelValue(label = "包名", value = context.packageName)
                 LabelValue(label = "框架", value = "libxposed API 102 · 静态作用域")
-                LabelValue(label = "作者", value = "VIPCrack contributors")
+                LabelValue(label = "作者", value = "Leon")
                 LabelValue(label = "仓库", value = "github.com/CNReporter/VIPCrack")
                 LabelValue(label = "许可证", value = "MIT")
             }

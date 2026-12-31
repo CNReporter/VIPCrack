@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextOverflow
 import com.moriafly.salt.ui.ItemDivider
 import com.moriafly.salt.ui.SaltTheme
@@ -27,6 +28,7 @@ fun HomeScreen(contentPadding: PaddingValues) {
             .verticalScroll(rememberScrollState())
     ) {
         Spacer(Modifier.height(contentPadding.calculateTopPadding()))
+        Spacer(Modifier.height(14.dp))
         InfoBanner()
         Text(
             text = "适配软件",

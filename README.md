@@ -1,6 +1,6 @@
 # VIPCrack
 
-[![Version](https://img.shields.io/badge/version-1.2.1-4B32C3.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.3-4B32C3.svg)](CHANGELOG.md)
 [![Android](https://img.shields.io/badge/Android-8.1%2B-3DDC84.svg)](https://developer.android.com/about/versions/oreo)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -13,7 +13,7 @@
 | 项目 | 值 |
 | --- | --- |
 | 包名 / 入口 | `com.fuck.vipcrack` / `com.fuck.vipcrack.VIPCrackEntry` |
-| 当前版本 | 1.2.1（versionCode 23） |
+| 当前版本 | 1.2.3（versionCode 25） |
 | 系统 / ABI | Android 8.1+（API 27–35），仅 `arm64-v8a` |
 | 框架 | libxposed API 102，现代模块格式，`staticScope=true` |
 | 许可证 | [MIT](LICENSE) |
@@ -42,7 +42,7 @@
 
 - **主页**（`HomeScreen.kt`）：无独立标题栏。顶部为多彩信息框 `InfoBanner.kt`（模块名、运行时版本号、`LSPosed 本地模块` 与已适配数量；主色取 `SaltTheme.colors.highlight`，配色集中在 `InfoBannerColors`，信息框是唯一自绘例外文件），下方按 `AdaptedApps.kt` 展示 4 个适配软件卡片（软件名、包名、`适配版本 X.Y.Z` 与「已破解功能」）。
 - **设置**（`SettingsScreen.kt`）：无独立标题栏。「外观」卡片包含跟随系统 / 亮色 / 暗色以及悬浮 / 经典底栏选择（偏好存本模块 `SharedPreferences`，跟随系统时实时响应系统深浅色）；「功能」卡片用 `ItemSwitcher` 控制隐藏桌面图标；「更新」卡片提供 `ItemButton` 检查并更新（匿名请求 GitHub 最新 Release，`YesNoDialog` 展示更新日志，应用内下载并调起系统安装器，失败均有中文提示）；「项目信息」展示模块名、运行时版本、包名、框架、作者、仓库与许可证。
-- **底栏**（`MainActivity.kt`）：两种样式即时切换——悬浮为 `FloatingBottomBar`，经典为 SaltUI 原生 `BottomBar` + `BottomBarItem`；仅「主页」「设置」两项；设置页按系统返回键回主页。`edgeToEdge()` + 透明系统栏，图标明暗随当前主题切换。
+- **底栏**（`MainActivity.kt`）：两种样式即时切换——悬浮为 `FloatingBottomBar`，经典为 SaltUI 原生 `BottomBar` + `BottomBarItem`，叠加 SaltUI `GlassEffect.Blur` 玻璃模糊与柔和投影（无分界线，内容从底栏下方模糊透出）；仅「主页」「设置」两项；设置页按系统返回键回主页。`edgeToEdge()` + 透明系统栏，图标明暗随当前主题切换。
 
 ## 构建
 
@@ -146,4 +146,4 @@ adb logcat -s YunGuaKaCrack   # 云挂卡原生层
 
 ## 许可证
 
-[MIT](LICENSE) © 2026 VIPCrack contributors
+[MIT](LICENSE) © 2026 Leon
