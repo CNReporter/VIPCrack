@@ -3,6 +3,13 @@
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 风格，版本号使用
 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [1.0.4] - 2026-12-31
+
+### Changed
+
+- 精简 README：移除内置适配器概览句，并删除所有与作用域相关的描述、列表和操作提示；
+  项目介绍与新增适配器指南改为聚焦入口包名匹配与分发逻辑。
+
 ## [1.0.3] - 2026-12-31
 
 ### Changed
