@@ -1,5 +1,7 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.plugin.compose'
+    id 'org.jetbrains.compose'
 }
 
 def signingProperties = new Properties()
@@ -25,15 +27,19 @@ def hasReleaseKey = releaseStorePassword && releaseKeyPassword
 
 android {
     namespace = 'com.fuck.vipcrack'
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
     ndkVersion = '28.2.13676358'
 
     defaultConfig {
         applicationId = 'com.fuck.vipcrack'
         minSdk = 27
         targetSdk = 35
-        versionCode = 21
-        versionName = '1.1.13'
+        versionCode = 22
+        versionName = '1.2.0'
 
         ndk {
             // The YunGuaKa inline hook and its offsets are arm64-only.
@@ -85,11 +91,18 @@ android {
 
     buildFeatures {
         buildConfig = true
+        compose = true
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
     }
 
     lint {
@@ -102,6 +115,14 @@ android {
 dependencies {
     // LSPosed provides the modern libxposed API at runtime. Never package it.
     compileOnly 'io.github.libxposed:api:102.0.0'
+
+    // SaltUI 3.1.0 and its Compose 1.13.0 runtime.
+    implementation 'io.github.moriafly:salt-ui:3.1.0'
+    implementation 'androidx.core:core-ktx:1.17.0'
+    implementation 'androidx.activity:activity-compose:1.12.2'
+    implementation 'org.jetbrains.compose.runtime:runtime:1.13.0'
+    implementation 'org.jetbrains.compose.foundation:foundation:1.13.0'
+    implementation 'org.jetbrains.compose.ui:ui:1.13.0'
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'io.github.libxposed:api:102.0.0'
