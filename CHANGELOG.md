@@ -7,6 +7,23 @@
 `## [X.Y.Z] - YYYY-MM-DD` 小节，推送 `vX.Y.Z` tag 时 CI 会原样截取该小节作为
 GitHub Release 说明。
 
+## [1.2.0] - 2027-01-01
+
+### Added
+
+- 使用 SaltUI 3.1.0（Compose）从零重写模块界面：`BasicScreen` + `ItemOuterLargeTitle` 主页、`ScreenCard` 适配软件卡片、`FloatingBottomBar` 双 Tab（主页 / 设置）、`ItemCheck` 外观三选一、`ItemSwitcher` 隐藏桌面图标、`ItemLabelValueContainer` 项目信息。
+- 外观支持跟随系统 / 亮色 / 暗色三档，偏好保存在本模块 `SharedPreferences`；系统栏透明、图标明暗随主题切换，`configChanges` 覆盖 uiMode 等避免重建。
+- `ui/AdaptedApps.kt` 作为主页适配软件与破解功能的唯一数据源；`ui/UiIcons.kt` 集中定义底栏图标。
+
+### Changed
+
+- 工具链升级：Kotlin 2.4.20、Compose Multiplatform 1.13.0、compileSdk 37.1（minor 1）、Java/Kotlin 编译目标 21；新增唯一 UI 依赖 `io.github.moriafly:salt-ui:3.1.0`（含 activity-compose 与 Compose 运行时）。
+- CI 安装 `platforms;android-37.1` 与 `build-tools;37.0.0`。
+
+### Removed
+
+- 删除旧 View 版 `ui/MainActivity.java` 及旧 `strings.xml` / `colors.xml` / `themes.xml` 中的全部 UI 文案与配色，仅保留最小启动资源。
+
 ## [1.1.13] - 2027-01-01
 
 ### Fixed

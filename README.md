@@ -1,10 +1,10 @@
 # VIPCrack
 
-[![Version](https://img.shields.io/badge/version-1.1.13-4B32C3.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.0-4B32C3.svg)](CHANGELOG.md)
 [![Android](https://img.shields.io/badge/Android-8.1%2B-3DDC84.svg)](https://developer.android.com/about/versions/oreo)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-基于 LSPosed 与 libxposed API 102 的 Android 本地模块，以统一入口和独立适配器管理多个目标应用的客户端本地状态改写，并在信息页提供桌面图标隐藏 / 恢复开关。
+基于 LSPosed 与 libxposed API 102 的 Android 本地模块，以统一入口和独立适配器管理多个目标应用的客户端本地状态改写。主界面使用 SaltUI 3.1.0（Compose）实现，包含「主页」与「设置」两个底栏 Tab。
 
 > 所有能力均为客户端本地状态重写，不提供服务端权益，不修改远程接口，也不绕过服务端校验。
 
@@ -13,7 +13,7 @@
 | 项目 | 值 |
 | --- | --- |
 | 包名 / 入口 | `com.fuck.vipcrack` / `com.fuck.vipcrack.VIPCrackEntry` |
-| 当前版本 | 1.1.13（versionCode 21） |
+| 当前版本 | 1.2.0（versionCode 22） |
 | 系统 / ABI | Android 8.1+（API 27–35），仅 `arm64-v8a` |
 | 框架 | libxposed API 102，现代模块格式，`staticScope=true` |
 | 许可证 | [MIT](LICENSE) |
@@ -36,13 +36,23 @@
 3. `core/compat` 把 `XC_MethodHook` 风格回调转换为 libxposed API 102 拦截链；`HookLog` 同时写入 Logcat 与 LSPosed 日志（tag `VIPCrack`）。每个适配器在 `install` 开头经 `TargetVersion.check` 比对目标版本，与适配基准不符时只记录 `target version mismatch` 告警，仍继续安装 Hook。
 4. 云挂卡额外加载 `libyunguakacrack.so`：`dl_iterate_phdr` 等待 `libapp.so` 映射，输出其 ELF build-id，校验入口指令字后安装 arm64 内联 trampoline，按响应对象改写 `AppState` 的积分、激活天数、状态颜色与徽章文案。
 
+## 界面
+
+界面全部使用 SaltUI 3.1.0 原生组件与默认主题，代码位于 `app/src/main/java/com/fuck/vipcrack/ui/`：
+
+- **主页**（`HomeScreen.kt`）：`BasicScreen` + `ItemOuterLargeTitle` 顶部大标题；`ScreenCard` 依次展示模块概览（适配软件数、静态作用域、libxposed API）与 4 个适配软件卡片，每张卡片列出软件名、包名、适配版本与「已破解功能」。软件与功能清单的唯一数据源是 `AdaptedApps.kt`，注释标明对应的适配器来源。
+- **设置**（`SettingsScreen.kt`）：`ScreenCard` + `ItemCheck` 提供「跟随系统 / 亮色 / 暗色」外观三选一（偏好存本模块 `SharedPreferences`，跟随系统时实时响应系统深浅色）；`ItemSwitcher` 控制「隐藏桌面图标」；`ItemLabelValueContainer` 展示项目信息，版本号运行时读取 `BuildConfig`。
+- **底栏**（`MainActivity.kt`）：`FloatingBottomBar` + `FloatingBottomBarItem` 悬浮于内容之上，仅「主页」「设置」两项；设置页按系统返回键回主页。`edgeToEdge()` + 透明系统栏，图标明暗随当前主题切换。
+
 ## 构建
 
 | 组件 | 版本 |
 | --- | --- |
-| JDK | 21（Java 源码兼容级别 17） |
+| JDK | 21（Java / Kotlin 编译目标 21） |
 | Gradle / AGP | 9.5.0（Wrapper）/ 9.3.1 |
-| Android SDK | Platform 36、Build-Tools 36.0.0 |
+| Kotlin / Compose Multiplatform | 2.4.20 / 1.13.0 |
+| SaltUI | `io.github.moriafly:salt-ui:3.1.0` |
+| Android SDK | Platform 37.1、Build-Tools 37.0.0 |
 | NDK / CMake | `28.2.13676358` / `3.22.1` |
 
 设置 `JAVA_HOME` 与 `ANDROID_HOME`（或复制 `local.properties.example` 为 `local.properties`），然后执行：
@@ -75,15 +85,15 @@ CI 只验证单测、lint、构建与签名，Hook 的运行时效果需在真�
 1. 安装 Release APK，在 LSPosed 中启用 VIPCrack 并勾选四个目标，强停后重新打开。
 2. 逐个目标验证：云挂卡积分与激活徽章；AppShare 会员标记；NewHook 会员卡；OPPO 健康免费表盘与型号伪装开关。
 3. 执行 `adb logcat -s VIPCrack YunGuaKaCrack`，确认没有新增 `Hook FAILED`、`unexpected`、`not rewritten` 等失败日志。
-4. 确认信息页版本号正确，桌面图标隐藏 / 恢复可用。
+4. 确认主页 / 设置两个 Tab、外观三档切换与设置页的桌面图标开关可用。
 5. 在 tag 说明或 CHANGELOG 对应版本中记录验证用的设备型号、Android 版本、LSPosed 版本与目标应用版本。
 
 ## 安装与使用
 
 1. 安装 APK，需 Android 8.1+、`arm64-v8a` 及支持 libxposed API 102 的 LSPosed 2.x（官方 2.2.3 已验证）。
 2. 在 LSPosed 中启用 VIPCrack 并保持目标应用为勾选状态，然后强制停止并重新打开目标应用；仍提示未激活时重启设备。
-3. 信息页“桌面图标”卡片可隐藏或恢复桌面入口：隐藏仅禁用 `LauncherActivity` 别名，始终启用的 `ModuleInfoActivity`（`ACTION_MAIN` + `CATEGORY_INFO`）让 LSPosed、系统设置等仍可通过启动 Intent 打开模块，且不会在桌面显示图标；隐藏后不再常驻通知。
-4. 需要恢复桌面图标时，从 LSPosed、系统设置等入口打开 VIPCrack，或执行 `adb shell am start -n com.fuck.vipcrack/.ui.MainActivity` 后在信息页恢复。
+3. 打开 VIPCrack 的「设置 → 功能」，可用「隐藏桌面图标」开关隐藏或恢复桌面入口：隐藏仅禁用 `LauncherActivity` 别名，始终启用的 `ModuleInfoActivity`（`ACTION_MAIN` + `CATEGORY_INFO`）让 LSPosed、系统设置等仍可通过启动 Intent 打开模块，且不会在桌面显示图标；隐藏后不再常驻通知。
+4. 需要恢复桌面图标时，从 LSPosed、系统设置等入口打开 VIPCrack，或执行 `adb shell am start -n com.fuck.vipcrack/.ui.MainActivity` 后在「设置」中恢复。
 
 ## OPPO 健康配置
 
@@ -125,7 +135,7 @@ adb logcat -s YunGuaKaCrack   # 云挂卡原生层
 1. 在 `module/` 新增适配器类，暴露包名常量与 `install(...)`，封装全部目标相关逻辑。
 2. 同步更新 `scope.list`、`ScopePolicy`、`ScopePolicyTest` 与 `VIPCrackEntry.dispatch()`。
 3. 原生 Hook 放入 `cpp/`，仅限 `arm64-v8a`，具备入口校验与失败回退。
-4. 为纯逻辑补充 JUnit 测试；如需在信息页展示，更新 `MainActivity` 与 `strings.xml`。
+4. 为纯逻辑补充 JUnit 测试；如需在主页展示，把软件加入 `ui/AdaptedApps.kt` 的数据源。
 5. 更新 README、`CHANGELOG.md`，按 MINOR 递增版本。
 
 ## 版本与更新日志
