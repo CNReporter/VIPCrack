@@ -49,10 +49,16 @@ public final class LauncherIconController {
                     PackageManager.DONT_KILL_APP);
             cancelRecoveryNotification(context);
         } else {
-            packageManager.setComponentEnabledSetting(alias,
-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                    PackageManager.DONT_KILL_APP);
+            // Post the recovery entry first so the icon is never hidden without it.
             showRecoveryNotification(context);
+            try {
+                packageManager.setComponentEnabledSetting(alias,
+                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        PackageManager.DONT_KILL_APP);
+            } catch (RuntimeException error) {
+                cancelRecoveryNotification(context);
+                throw error;
+            }
         }
     }
 

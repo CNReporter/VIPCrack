@@ -19,6 +19,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.fuck.vipcrack.BuildConfig;
 import com.fuck.vipcrack.R;
 
 /**
@@ -28,7 +29,6 @@ import com.fuck.vipcrack.R;
  */
 public final class MainActivity extends Activity {
 
-    private static final int COLOR_BG = 0xFF0B1020;
     private static final int COLOR_SURFACE = 0xFF141C32;
     private static final int COLOR_STROKE = 0xFF263454;
     private static final int COLOR_TEXT_PRIMARY = 0xFFF4F7FF;
@@ -226,7 +226,7 @@ public final class MainActivity extends Activity {
         addWithTop(parent, title, 18f);
 
         final TextView version = text(
-                getString(R.string.ui_version, versionName()), 12.5f,
+                getString(R.string.ui_version, BuildConfig.VERSION_NAME), 12.5f,
                 COLOR_TEXT_SECONDARY, false, "sans-serif");
         version.setLetterSpacing(0.02f);
         addWithTop(parent, version, 8f);
@@ -398,19 +398,6 @@ public final class MainActivity extends Activity {
             });
         } else {
             scroll.setFitsSystemWindows(true);
-        }
-    }
-
-    @SuppressWarnings("deprecation")
-    private String versionName() {
-        try {
-            if (Build.VERSION.SDK_INT >= 33) {
-                return getPackageManager().getPackageInfo(
-                        getPackageName(), PackageManager.PackageInfoFlags.of(0)).versionName;
-            }
-            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-        } catch (Throwable ignored) {
-            return "1.0.0";
         }
     }
 }

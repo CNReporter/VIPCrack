@@ -1,14 +1,13 @@
 package com.fuck.vipcrack.module;
 
 import com.fuck.vipcrack.core.HookLog;
+import com.fuck.vipcrack.core.compat.XC_MethodHook;
+import com.fuck.vipcrack.core.compat.XposedBridge;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-
-import com.fuck.vipcrack.core.compat.XC_MethodHook;
-import com.fuck.vipcrack.core.compat.XposedBridge;
 
 /**
  * AppShare (info.muge.appshare) local VIP enabler.
@@ -98,9 +97,7 @@ public final class AppShareHook {
                     protected void afterHookedMethod(MethodHookParam param) {
                         try {
                             Object response = param.thisObject;
-                            Object summaryObject = summary.get(response);
                             Object itemList = items.get(response);
-                            boolean wasFormalVip = formalVip.getBoolean(response);
                             int lockedBefore = 0;
                             int freeNow = 0;
                             if (itemList instanceof java.util.List) {
@@ -121,23 +118,24 @@ public final class AppShareHook {
                                     }
                                 }
                             }
-                            String detail = "formalVip=" + wasFormalVip
-                                    + ",items=" + (itemList == null ? -1 : ((java.util.List<?>) itemList).size())
-                                    + ",submitted=" + submitted.getInt(summaryObject)
-                                    + ",matched=" + matched.getInt(summaryObject)
-                                    + ",unlocked=" + unlocked.getInt(summaryObject)
-                                    + ",locked=" + locked.getInt(summaryObject)
-                                    + ",itemLocked=" + lockedBefore
-                                    + ",itemFreeNow=" + freeNow;
+                            // Rewrite first; diagnostics must never prevent it.
+                            boolean wasFormalVip = formalVip.getBoolean(response);
+                            formalVip.setBoolean(response, true);
                             try {
-                                if (!wasFormalVip) {
-                                    formalVip.setBoolean(response, true);
-                                }
-                                logOnce("CheckupRadarResponse",
-                                        detail + " -> formalVip=" + formalVip.getBoolean(response));
-                            } catch (Throwable error) {
-                                HookLog.error(SCOPE, "failed to set radar formalVip", error);
-                                logOnce("CheckupRadarResponse", detail + " -> unchanged");
+                                Object summaryObject = summary.get(response);
+                                String detail = "formalVip=" + wasFormalVip
+                                        + ",items=" + (itemList instanceof java.util.List
+                                        ? ((java.util.List<?>) itemList).size() : -1)
+                                        + (summaryObject == null ? ""
+                                        : ",submitted=" + submitted.getInt(summaryObject)
+                                        + ",matched=" + matched.getInt(summaryObject)
+                                        + ",unlocked=" + unlocked.getInt(summaryObject)
+                                        + ",locked=" + locked.getInt(summaryObject))
+                                        + ",itemLocked=" + lockedBefore
+                                        + ",itemFreeNow=" + freeNow;
+                                logOnce("CheckupRadarResponse", detail + " -> formalVip=true");
+                            } catch (Throwable ignored) {
+                                logOnce("CheckupRadarResponse", "formalVip=" + wasFormalVip + " -> true");
                             }
                         } catch (Throwable error) {
                             HookLog.error(SCOPE, "failed to inspect radar response", error);
@@ -175,12 +173,11 @@ public final class AppShareHook {
             final Class<?> overviewClass = Class.forName(
                     "info.muge.appshare.http.requests.AppConfigSlotsOverview", false, classLoader);
             final Field formal = overviewClass.getDeclaredField("o00l0o");
-            final Field trial = overviewClass.getDeclaredField("loo01");
             final Field lifetime = overviewClass.getDeclaredField("o101o0");
             final Field maxSlots = overviewClass.getDeclaredField("l0011");
             final Field accessible = overviewClass.getDeclaredField("l111l");
             final Field slots = overviewClass.getDeclaredField("l01ol1");
-            for (Field field : new Field[]{formal, trial, lifetime, maxSlots, accessible, slots}) {
+            for (Field field : new Field[]{formal, lifetime, maxSlots, accessible, slots}) {
                 field.setAccessible(true);
             }
             int hooked = 0;
@@ -193,22 +190,27 @@ public final class AppShareHook {
                     protected void afterHookedMethod(MethodHookParam param) {
                         try {
                             Object overview = param.thisObject;
-                            String before = "formal=" + formal.getBoolean(overview)
-                                    + ",trial=" + trial.getBoolean(overview)
-                                    + ",lifetime=" + lifetime.getBoolean(overview)
-                                    + ",max=" + maxSlots.getInt(overview)
-                                    + ",accessible=" + accessible.getInt(overview)
-                                    + ",slots=" + (slots.get(overview) == null
-                                    ? -1 : ((java.util.List<?>) slots.get(overview)).size());
+                            boolean wasFormal = formal.getBoolean(overview);
+                            boolean wasLifetime = lifetime.getBoolean(overview);
+                            int wasMax = maxSlots.getInt(overview);
+                            int wasAccessible = accessible.getInt(overview);
                             formal.setBoolean(overview, true);
                             lifetime.setBoolean(overview, true);
-                            maxSlots.setInt(overview, Math.max(10, maxSlots.getInt(overview)));
-                            accessible.setInt(overview, Math.max(10, accessible.getInt(overview)));
-                            logOnce("ArchiveOverview", before + " -> formal=" + formal.getBoolean(overview)
-                                    + ",trial=" + trial.getBoolean(overview)
-                                    + ",lifetime=" + lifetime.getBoolean(overview)
-                                    + ",max=" + maxSlots.getInt(overview)
-                                    + ",accessible=" + accessible.getInt(overview));
+                            maxSlots.setInt(overview, Math.max(10, wasMax));
+                            accessible.setInt(overview, Math.max(10, wasAccessible));
+                            try {
+                                Object slotList = slots.get(overview);
+                                logOnce("ArchiveOverview", "formal=" + wasFormal
+                                        + ",lifetime=" + wasLifetime + ",max=" + wasMax
+                                        + ",accessible=" + wasAccessible
+                                        + ",slots=" + (slotList instanceof java.util.List
+                                        ? ((java.util.List<?>) slotList).size() : -1)
+                                        + " -> formal=true,lifetime=true,max="
+                                        + maxSlots.getInt(overview)
+                                        + ",accessible=" + accessible.getInt(overview));
+                            } catch (Throwable ignored) {
+                                // Diagnostics must not affect the rewrite.
+                            }
                         } catch (Throwable error) {
                             HookLog.error(SCOPE, "failed to force archive overview", error);
                         }
@@ -233,10 +235,8 @@ public final class AppShareHook {
             final Class<?> responseClass = Class.forName(
                     "info.muge.appshare.beans.SubscribePushConfigResponse", false, classLoader);
             final Field formal = responseClass.getDeclaredField("o0l1");
-            final Field trial = responseClass.getDeclaredField("l1l0");
             final Field maxChannels = responseClass.getDeclaredField("llolo");
             formal.setAccessible(true);
-            trial.setAccessible(true);
             maxChannels.setAccessible(true);
             int hooked = 0;
             for (final Constructor<?> constructor : responseClass.getDeclaredConstructors()) {
@@ -245,14 +245,17 @@ public final class AppShareHook {
                     protected void afterHookedMethod(MethodHookParam param) {
                         try {
                             Object response = param.thisObject;
-                            String before = "formal=" + formal.getBoolean(response)
-                                    + ",trial=" + trial.getBoolean(response)
-                                    + ",maxChannels=" + maxChannels.getInt(response);
+                            boolean wasFormal = formal.getBoolean(response);
+                            int wasMaxChannels = maxChannels.getInt(response);
                             formal.setBoolean(response, true);
-                            maxChannels.setInt(response, Math.max(3, maxChannels.getInt(response)));
-                            logOnce("PushResponse", before + " -> formal=" + formal.getBoolean(response)
-                                    + ",trial=" + trial.getBoolean(response)
-                                    + ",maxChannels=" + maxChannels.getInt(response));
+                            maxChannels.setInt(response, Math.max(3, wasMaxChannels));
+                            try {
+                                logOnce("PushResponse", "formal=" + wasFormal
+                                        + ",maxChannels=" + wasMaxChannels + " -> formal=true,maxChannels="
+                                        + maxChannels.getInt(response));
+                            } catch (Throwable ignored) {
+                                // Diagnostics must not affect the rewrite.
+                            }
                         } catch (Throwable error) {
                             HookLog.error(SCOPE, "failed to force push membership", error);
                         }
@@ -634,11 +637,12 @@ public final class AppShareHook {
                             XposedBridge.hookMethod(method, new XC_MethodHook() {
                                 @Override
                                 protected void beforeHookedMethod(MethodHookParam param) {
-                                    if (forcedBool(param.args) != null) {
+                                    Boolean forced = forcedBool(param.args);
+                                    if (forced != null) {
                                         logOnce("wrap." + name + "(String)->boolean:"
                                                         + keyName(keyOf(param.args)),
-                                                "-> true");
-                                        param.setResult(Boolean.TRUE);
+                                                "-> " + forced);
+                                        param.setResult(forced);
                                     }
                                 }
                             });

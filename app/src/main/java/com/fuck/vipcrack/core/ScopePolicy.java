@@ -10,9 +10,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Single source of truth for runtime dispatch. The same ordered list is stored
- * in {@code META-INF/xposed/scope.list} as the static candidate scope, while
- * this whitelist is the runtime guard against unexpected package callbacks.
+ * Runtime whitelist for package dispatch. It must stay identical, in order, to
+ * {@code META-INF/xposed/scope.list}; {@code ScopePolicyTest} enforces this.
  */
 public final class ScopePolicy {
 

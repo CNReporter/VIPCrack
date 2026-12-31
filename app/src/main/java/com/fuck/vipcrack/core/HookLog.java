@@ -2,12 +2,12 @@ package com.fuck.vipcrack.core;
 
 import android.util.Log;
 
+import com.fuck.vipcrack.core.compat.XposedBridge;
+
 import java.util.Collections;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import com.fuck.vipcrack.core.compat.XposedBridge;
 
 /**
  * Unified logging for all VIPCrack modules.

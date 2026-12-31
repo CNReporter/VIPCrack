@@ -13,8 +13,10 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
@@ -140,7 +142,7 @@ public final class HeytapHealthHook {
             if (directory != null && !directory.exists()) {
                 directory.mkdirs();
             }
-            byte[] data = DEFAULT_HEADER_CFG.getBytes("UTF-8");
+            byte[] data = DEFAULT_HEADER_CFG.getBytes(StandardCharsets.UTF_8);
             File temp = new File(directory, HEADER_CFG_NAME + ".tmp." + Process.myPid());
             try (FileOutputStream output = new FileOutputStream(temp)) {
                 output.write(data);
@@ -218,35 +220,28 @@ public final class HeytapHealthHook {
 
     private static String applyHeaderConfig(TreeMap<String, String> map) throws Exception {
         for (String path : headerConfigPaths()) {
-            File file = new File(path);
-            if (!file.canRead()) {
+            List<String> lines = readConfigLines(path);
+            if (lines.isEmpty()) {
                 continue;
             }
-            List<String[]> entries = new ArrayList<String[]>();
             boolean enabled = true;
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(new FileInputStream(file), "UTF-8"))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    line = line.trim();
-                    if (line.length() == 0 || line.startsWith("#") || !line.contains("=")) {
-                        continue;
-                    }
-                    int equals = line.indexOf('=');
-                    String key = line.substring(0, equals).trim();
-                    String value = line.substring(equals + 1).trim();
-                    if (key.length() == 0) {
-                        continue;
-                    }
-                    if (key.equalsIgnoreCase("enabled") || key.equalsIgnoreCase("spoof")) {
-                        enabled = !isFalseValue(value);
-                        continue;
-                    }
-                    entries.add(new String[]{key, value});
+            List<String[]> entries = new ArrayList<String[]>();
+            for (String line : lines) {
+                String[] pair = splitConfigLine(line);
+                if (pair == null) {
+                    continue;
+                }
+                if (pair[0].equalsIgnoreCase("enabled") || pair[0].equalsIgnoreCase("spoof")) {
+                    enabled = !isFalseValue(pair[1]);
+                } else {
+                    entries.add(pair);
                 }
             }
             if (!enabled) {
                 return "enabled=false(spoof off);";
+            }
+            if (entries.isEmpty()) {
+                continue;
             }
             StringBuilder applied = new StringBuilder();
             for (String[] entry : entries) {
@@ -256,6 +251,38 @@ public final class HeytapHealthHook {
             return applied.toString();
         }
         return "";
+    }
+
+    /** Reads a config file, ignoring blanks and comments; missing or empty files yield no lines. */
+    private static List<String> readConfigLines(String path) throws IOException {
+        List<String> lines = new ArrayList<String>();
+        File file = new File(path);
+        if (!file.isFile() || file.length() == 0 || !file.canRead()) {
+            return lines;
+        }
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                new FileInputStream(file), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+                if (line.length() > 0 && !line.startsWith("#")) {
+                    lines.add(line);
+                }
+            }
+        }
+        return lines;
+    }
+
+    private static String[] splitConfigLine(String line) {
+        int equals = line.indexOf('=');
+        if (equals <= 0) {
+            return null;
+        }
+        String key = line.substring(0, equals).trim();
+        if (key.length() == 0) {
+            return null;
+        }
+        return new String[]{key, line.substring(equals + 1).trim()};
     }
 
     // ---------------------------------------------------------------------
@@ -313,45 +340,43 @@ public final class HeytapHealthHook {
     private static String applyDeviceConfig(Object bean) throws Exception {
         StringBuilder applied = new StringBuilder();
         for (String path : DEVICE_CFG_PATHS) {
-            File file = new File(path);
-            if (!file.canRead()) {
+            List<String[]> entries = new ArrayList<String[]>();
+            for (String line : readConfigLines(path)) {
+                String[] pair = splitConfigLine(line);
+                if (pair != null) {
+                    entries.add(pair);
+                }
+            }
+            if (entries.isEmpty()) {
                 continue;
             }
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(new FileInputStream(file), "UTF-8"))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    line = line.trim();
-                    if (line.length() == 0 || line.startsWith("#") || !line.contains("=")) {
+            for (String[] entry : entries) {
+                String key = entry[0];
+                String value = entry[1];
+                String setter = "set" + Character.toUpperCase(key.charAt(0)) + key.substring(1);
+                for (Method method : bean.getClass().getMethods()) {
+                    if (!method.getName().equals(setter)
+                            || method.getParameterTypes().length != 1) {
                         continue;
                     }
-                    int equals = line.indexOf('=');
-                    String key = line.substring(0, equals).trim();
-                    String value = line.substring(equals + 1).trim();
-                    if (key.length() == 0) {
-                        continue;
+                    Class<?> parameterType = method.getParameterTypes()[0];
+                    Object argument;
+                    if (parameterType == int.class || parameterType == Integer.class) {
+                        argument = Integer.valueOf(value);
+                    } else if (parameterType == long.class || parameterType == Long.class) {
+                        argument = Long.valueOf(value);
+                    } else if (parameterType == boolean.class || parameterType == Boolean.class) {
+                        argument = Boolean.valueOf(value);
+                    } else {
+                        argument = value;
                     }
-                    String setter = "set" + Character.toUpperCase(key.charAt(0)) + key.substring(1);
-                    for (Method method : bean.getClass().getMethods()) {
-                        if (!method.getName().equals(setter)
-                                || method.getParameterTypes().length != 1) {
-                            continue;
-                        }
-                        Class<?> parameterType = method.getParameterTypes()[0];
-                        Object argument;
-                        if (parameterType == int.class || parameterType == Integer.class) {
-                            argument = Integer.valueOf(value);
-                        } else if (parameterType == long.class || parameterType == Long.class) {
-                            argument = Long.valueOf(value);
-                        } else if (parameterType == boolean.class || parameterType == Boolean.class) {
-                            argument = Boolean.valueOf(value);
-                        } else {
-                            argument = value;
-                        }
+                    try {
                         method.invoke(bean, argument);
                         applied.append(key).append('=').append(value).append(';');
-                        break;
+                    } catch (Throwable error) {
+                        HookLog.error(SCOPE, "deviceInfo cfg " + key + " error", error);
                     }
+                    break;
                 }
             }
             break;
@@ -495,7 +520,7 @@ public final class HeytapHealthHook {
 
     // Package-private: covered directly by HeytapConfigPolicyTest.
     static boolean isFalseValue(String value) {
-        return value.equalsIgnoreCase("false") || value.equals("0")
-                || value.equalsIgnoreCase("off") || value.equalsIgnoreCase("no");
+        return value != null && (value.equalsIgnoreCase("false") || value.equals("0")
+                || value.equalsIgnoreCase("off") || value.equalsIgnoreCase("no"));
     }
 }

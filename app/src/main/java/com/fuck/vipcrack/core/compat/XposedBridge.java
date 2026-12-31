@@ -2,7 +2,6 @@ package com.fuck.vipcrack.core.compat;
 
 import java.lang.reflect.Executable;
 import java.lang.reflect.Member;
-import java.lang.reflect.Method;
 
 import io.github.libxposed.api.XposedInterface;
 
@@ -23,14 +22,6 @@ public final class XposedBridge {
                 .hook((Executable) method)
                 .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
                 .intercept(callback);
-    }
-
-    public static void hookAllMethods(Class<?> type, String methodName, XC_MethodHook callback) {
-        for (Method method : type.getDeclaredMethods()) {
-            if (method.getName().equals(methodName)) {
-                hookMethod(method, callback);
-            }
-        }
     }
 
     public static void log(String message) {

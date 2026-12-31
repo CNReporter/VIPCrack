@@ -34,7 +34,11 @@ public final class NewHookPatcher {
 
     private static final String SCOPE = "NewHook";
 
-    private static volatile String[] sVipTexts;
+    // 3.1.8 changed the string decoder, so the old ciphertext no longer maps to
+    // readable text. Literal UI copy is stored as UTF-8 in DEX and accepted by
+    // TextView.setText directly.
+    private static final String[] VIP_TEXTS = {
+            "永久会员", "永久有效 · 已解锁全部功能", "永久有效"};
 
     private NewHookPatcher() {
     }
@@ -265,10 +269,9 @@ public final class NewHookPatcher {
                     if (activity == null) {
                         return null;
                     }
-                    String[] texts = getVipTexts();
-                    setText(activity, "mine_vip_wm", texts[0]);
-                    setText(activity, "mine_vip_title", texts[1]);
-                    setText(activity, "mine_vip_sub", texts[2]);
+                    setText(activity, "mine_vip_wm", VIP_TEXTS[0]);
+                    setText(activity, "mine_vip_title", VIP_TEXTS[1]);
+                    setText(activity, "mine_vip_sub", VIP_TEXTS[2]);
                 } catch (Throwable error) {
                     HookLog.error(SCOPE, "UI replace error", error);
                 }
@@ -276,19 +279,6 @@ public final class NewHookPatcher {
             }
         });
         HookLog.info(SCOPE, "hooked " + rawName + ".run() -> permanent membership card");
-    }
-
-    private static String[] getVipTexts() {
-        // 3.1.8 changed the string decoder, so the old ciphertext no longer maps
-        // to readable text. Use literal UI copy; javac stores it as UTF-8 in
-        // DEX and TextView.setText accepts it directly.
-        String[] cached = sVipTexts;
-        if (cached != null) {
-            return cached;
-        }
-        String[] created = new String[]{"永久会员", "永久有效 · 已解锁全部功能", "永久有效"};
-        sVipTexts = created;
-        return created;
     }
 
     @SuppressLint("DiscouragedApi")
