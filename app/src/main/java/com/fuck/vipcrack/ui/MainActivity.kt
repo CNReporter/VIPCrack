@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
@@ -27,11 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+import com.moriafly.salt.ui.BottomBar
+import com.moriafly.salt.ui.BottomBarItem
 import com.moriafly.salt.ui.Icon
 import com.moriafly.salt.ui.SaltConfigs
 import com.moriafly.salt.ui.SaltTheme
@@ -67,6 +71,7 @@ private enum class AppTab(val label: String, val icon: ImageVector) {
 private fun VipCrackRoot() {
     val context = LocalContext.current
     var themeMode by remember { mutableStateOf(UiPrefs.load(context)) }
+    var bottomBarStyle by remember { mutableStateOf(UiPrefs.loadBottomBarStyle(context)) }
     val configuration = LocalConfiguration.current
     val systemDark = (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
         Configuration.UI_MODE_NIGHT_YES
@@ -96,8 +101,13 @@ private fun VipCrackRoot() {
         val bottomBarInsets = WindowInsets.safeMainIgnoringVisibility
             .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
             .asPaddingValues()
+        val extraBottom = if (bottomBarStyle == BottomBarStyle.FLOATING) {
+            bottomBarHeight + bottomBarMargin
+        } else {
+            bottomBarHeight
+        }
         val contentPadding = BasicScreenDefaults.ContentPadding +
-            PaddingValues(bottom = bottomBarHeight + bottomBarMargin)
+            PaddingValues(bottom = extraBottom)
 
         Box(modifier = Modifier.fillMaxSize()) {
             Box(
@@ -111,37 +121,59 @@ private fun VipCrackRoot() {
                         contentPadding = contentPadding,
                         themeMode = themeMode,
                         systemDark = systemDark,
+                        bottomBarStyle = bottomBarStyle,
                         onThemeModeChange = { mode ->
                             themeMode = mode
                             UiPrefs.save(context, mode)
+                        },
+                        onBottomBarStyleChange = { style ->
+                            bottomBarStyle = style
+                            UiPrefs.saveBottomBarStyle(context, style)
                         }
                     )
                 }
             }
-            FloatingBottomBar(
-                glassSource = glassSource,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottomBarInsets)
-                    .padding(
-                        start = bottomBarMargin,
-                        end = bottomBarMargin,
-                        bottom = bottomBarMargin
-                    )
-                    .height(bottomBarHeight)
-            ) {
-                AppTab.entries.forEach { destination ->
-                    FloatingBottomBarItem(
-                        selected = tab == destination,
-                        onClick = { tab = destination },
-                        icon = {
-                            Icon(
-                                imageVector = destination.icon,
-                                contentDescription = null
-                            )
+            if (bottomBarStyle == BottomBarStyle.FLOATING) {
+                FloatingBottomBar(
+                    glassSource = glassSource,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottomBarInsets)
+                        .padding(
+                            start = bottomBarMargin,
+                            end = bottomBarMargin,
+                            bottom = bottomBarMargin
+                        )
+                        .height(bottomBarHeight)
+                ) {
+                    AppTab.entries.forEach { destination ->
+                        FloatingBottomBarItem(
+                            selected = tab == destination,
+                            onClick = { tab = destination },
+                            icon = {
+                                Icon(
+                                    imageVector = destination.icon,
+                                    contentDescription = null
+                                )
+                            }
+                        ) {
+                            Text(text = destination.label)
                         }
-                    ) {
-                        Text(text = destination.label)
+                    }
+                }
+            } else {
+                BottomBar(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                ) {
+                    AppTab.entries.forEach { destination ->
+                        BottomBarItem(
+                            state = tab == destination,
+                            onClick = { tab = destination },
+                            painter = rememberVectorPainter(destination.icon),
+                            text = destination.label
+                        )
                     }
                 }
             }

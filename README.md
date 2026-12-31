@@ -1,6 +1,6 @@
 # VIPCrack
 
-[![Version](https://img.shields.io/badge/version-1.2.0-4B32C3.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.1-4B32C3.svg)](CHANGELOG.md)
 [![Android](https://img.shields.io/badge/Android-8.1%2B-3DDC84.svg)](https://developer.android.com/about/versions/oreo)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -13,7 +13,7 @@
 | 项目 | 值 |
 | --- | --- |
 | 包名 / 入口 | `com.fuck.vipcrack` / `com.fuck.vipcrack.VIPCrackEntry` |
-| 当前版本 | 1.2.0（versionCode 22） |
+| 当前版本 | 1.2.1（versionCode 23） |
 | 系统 / ABI | Android 8.1+（API 27–35），仅 `arm64-v8a` |
 | 框架 | libxposed API 102，现代模块格式，`staticScope=true` |
 | 许可证 | [MIT](LICENSE) |
@@ -22,10 +22,10 @@
 
 | 适配器 | 目标包名 | 实现 | 适配基准 | 能力 |
 | --- | --- | --- | --- | --- |
-| 云挂卡 | `com.boktime.steamx` | Java + arm64 原生 | `libapp.so` 指令签名 | 本地积分 `999999`、激活天数 `36500`、绿色“已激活”徽章 |
+| 云挂卡 | `com.boktime.steamx` | Java + arm64 原生 | `1.1.14` | 本地积分 `999999`、激活天数 `36500`、绿色“已激活”徽章 |
 | AppShare | `info.muge.appshare` | 纯 Java | `6.0.1.beta.1`（426） | MMKV 会员 / 试用 / 永久标记、会员描述、用户序列化、广告冷却、体检雷达、归档概览、推送权益 |
-| NewHook | `com.Lwely.vip` | 纯 Java | `3.1.8` / `3.1.2` | 仅管理器自身的授权状态与会员卡文案 |
-| OPPO 健康 | `com.heytap.health` | 纯 Java | `6.14.4`（兼容 `6.13.2`） | 表盘付费状态改为 `pay=2`；可选设备型号与请求头伪装 |
+| NewHook | `com.Lwely.vip` | 纯 Java | `3.1.8` | 仅管理器自身的授权状态与会员卡文案 |
+| OPPO 健康 | `com.heytap.health` | 纯 Java | `6.14.4` | 表盘付费状态改为 `pay=2`；可选设备型号与请求头伪装 |
 
 作用域固定为上述 4 个包名：`META-INF/xposed/scope.list` 静态声明候选列表，`ScopePolicy` 在运行时二次校验，清单外进程（包括 `com.njh.biubiu`）不会进入 Hook 分发。`staticScope=true` 不是只读锁，官方 LSPosed 管理器仍可逐项取消勾选；如需增减目标，必须同时修改 `scope.list`、`ScopePolicy`、入口分发与测试后重新构建。
 
@@ -40,9 +40,9 @@
 
 界面全部使用 SaltUI 3.1.0 原生组件与默认主题，代码位于 `app/src/main/java/com/fuck/vipcrack/ui/`：
 
-- **主页**（`HomeScreen.kt`）：`BasicScreen` + `ItemOuterLargeTitle` 顶部大标题；`ScreenCard` 依次展示模块概览（适配软件数、静态作用域、libxposed API）与 4 个适配软件卡片，每张卡片列出软件名、包名、适配版本与「已破解功能」。软件与功能清单的唯一数据源是 `AdaptedApps.kt`，注释标明对应的适配器来源。
-- **设置**（`SettingsScreen.kt`）：`ScreenCard` + `ItemCheck` 提供「跟随系统 / 亮色 / 暗色」外观三选一（偏好存本模块 `SharedPreferences`，跟随系统时实时响应系统深浅色）；`ItemSwitcher` 控制「隐藏桌面图标」；`ItemLabelValueContainer` 展示项目信息，版本号运行时读取 `BuildConfig`。
-- **底栏**（`MainActivity.kt`）：`FloatingBottomBar` + `FloatingBottomBarItem` 悬浮于内容之上，仅「主页」「设置」两项；设置页按系统返回键回主页。`edgeToEdge()` + 透明系统栏，图标明暗随当前主题切换。
+- **主页**（`HomeScreen.kt`）：无独立标题栏。顶部为多彩信息框 `InfoBanner.kt`（模块名、运行时版本号、`LSPosed 本地模块` 与已适配数量；主色取 `SaltTheme.colors.highlight`，配色集中在 `InfoBannerColors`，信息框是唯一自绘例外文件），下方按 `AdaptedApps.kt` 展示 4 个适配软件卡片（软件名、包名、`适配版本 X.Y.Z` 与「已破解功能」）。
+- **设置**（`SettingsScreen.kt`）：无独立标题栏。「外观」卡片包含跟随系统 / 亮色 / 暗色以及悬浮 / 经典底栏选择（偏好存本模块 `SharedPreferences`，跟随系统时实时响应系统深浅色）；「功能」卡片用 `ItemSwitcher` 控制隐藏桌面图标；「更新」卡片提供 `ItemButton` 检查并更新（匿名请求 GitHub 最新 Release，`YesNoDialog` 展示更新日志，应用内下载并调起系统安装器，失败均有中文提示）；「项目信息」展示模块名、运行时版本、包名、框架、作者、仓库与许可证。
+- **底栏**（`MainActivity.kt`）：两种样式即时切换——悬浮为 `FloatingBottomBar`，经典为 SaltUI 原生 `BottomBar` + `BottomBarItem`；仅「主页」「设置」两项；设置页按系统返回键回主页。`edgeToEdge()` + 透明系统栏，图标明暗随当前主题切换。
 
 ## 构建
 
@@ -85,7 +85,7 @@ CI 只验证单测、lint、构建与签名，Hook 的运行时效果需在真�
 1. 安装 Release APK，在 LSPosed 中启用 VIPCrack 并勾选四个目标，强停后重新打开。
 2. 逐个目标验证：云挂卡积分与激活徽章；AppShare 会员标记；NewHook 会员卡；OPPO 健康免费表盘与型号伪装开关。
 3. 执行 `adb logcat -s VIPCrack YunGuaKaCrack`，确认没有新增 `Hook FAILED`、`unexpected`、`not rewritten` 等失败日志。
-4. 确认主页 / 设置两个 Tab、外观三档切换与设置页的桌面图标开关可用。
+4. 确认主页 / 设置两个 Tab、外观三档、悬浮 / 经典底栏切换、隐藏桌面图标开关与「检查并更新」流程可用。
 5. 在 tag 说明或 CHANGELOG 对应版本中记录验证用的设备型号、Android 版本、LSPosed 版本与目标应用版本。
 
 ## 安装与使用
@@ -135,7 +135,7 @@ adb logcat -s YunGuaKaCrack   # 云挂卡原生层
 1. 在 `module/` 新增适配器类，暴露包名常量与 `install(...)`，封装全部目标相关逻辑。
 2. 同步更新 `scope.list`、`ScopePolicy`、`ScopePolicyTest` 与 `VIPCrackEntry.dispatch()`。
 3. 原生 Hook 放入 `cpp/`，仅限 `arm64-v8a`，具备入口校验与失败回退。
-4. 为纯逻辑补充 JUnit 测试；如需在主页展示，把软件加入 `ui/AdaptedApps.kt` 的数据源。
+4. 为纯逻辑补充 JUnit 测试；如需在主页展示，把软件加入 `ui/AdaptedApps.kt` 的数据源（版本号取自适配器公开的 `TARGET_VERSION_NAME`）。
 5. 更新 README、`CHANGELOG.md`，按 MINOR 递增版本。
 
 ## 版本与更新日志

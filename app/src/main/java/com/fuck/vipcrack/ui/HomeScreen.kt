@@ -7,61 +7,42 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import com.fuck.vipcrack.BuildConfig
-import com.fuck.vipcrack.core.ScopePolicy
 import com.moriafly.salt.ui.ItemDivider
-import com.moriafly.salt.ui.ItemLabelValueContainer
-import com.moriafly.salt.ui.ItemOuterLargeTitle
-import com.moriafly.salt.ui.LabelValue
 import com.moriafly.salt.ui.SaltTheme
 import com.moriafly.salt.ui.Text
 import com.moriafly.salt.ui.innerPadding
 import com.moriafly.salt.ui.rememberScrollState
-import com.moriafly.salt.ui.screen.BasicScreen
 import com.moriafly.salt.ui.screen.ScreenCard
 import com.moriafly.salt.ui.verticalScroll
 
 @Composable
 fun HomeScreen(contentPadding: PaddingValues) {
-    BasicScreen(
-        actionButton = null,
-        title = "VIPCrack",
-        contentPadding = contentPadding
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-        ) {
-            Spacer(Modifier.height(padding.calculateTopPadding()))
-            ItemOuterLargeTitle(
-                text = "VIPCrack",
-                sub = "v${BuildConfig.VERSION_NAME} · LSPosed 本地模块"
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+    ) {
+        Spacer(Modifier.height(contentPadding.calculateTopPadding()))
+        InfoBanner()
+        Text(
+            text = "适配软件",
+            style = SaltTheme.textStyles.sub,
+            color = SaltTheme.colors.subText,
+            modifier = Modifier.padding(
+                start = SaltTheme.dimens.padding * 2,
+                end = SaltTheme.dimens.padding * 2,
+                top = SaltTheme.dimens.subPadding,
+                bottom = SaltTheme.dimens.padding * 0.5f
             )
-            ScreenCard(header = "模块概览") {
-                Text(
-                    text = "所有能力仅为客户端本地状态改写，不提供服务端权益，不修改远程接口。",
-                    style = SaltTheme.textStyles.sub,
-                    color = SaltTheme.colors.subText,
-                    modifier = Modifier.innerPadding()
-                )
-                ItemLabelValueContainer {
-                    LabelValue(label = "适配软件", value = "${AdaptedApps.size} 个")
-                    LabelValue(
-                        label = "静态作用域",
-                        value = "${ScopePolicy.PACKAGES.size} 个固定包名"
-                    )
-                    LabelValue(label = "框架", value = "libxposed API 102")
-                }
-            }
-            AdaptedApps.forEach { app ->
-                AdaptedAppCard(app)
-            }
-            Spacer(Modifier.height(padding.calculateBottomPadding()))
+        )
+        AdaptedApps.forEach { app ->
+            AdaptedAppCard(app)
         }
+        Spacer(Modifier.height(contentPadding.calculateBottomPadding()))
     }
 }
 

@@ -14,20 +14,39 @@ enum class ThemeMode(val storageValue: String) {
     }
 }
 
+/** 底栏样式：悬浮（FloatingBottomBar）/ 经典（BottomBar）。 */
+enum class BottomBarStyle(val storageValue: String) {
+    FLOATING("floating"),
+    CLASSIC("classic");
+
+    companion object {
+        fun from(value: String?): BottomBarStyle =
+            entries.firstOrNull { it.storageValue == value } ?: FLOATING
+    }
+}
+
 /** UI 偏好的读写，使用模块自己的 SharedPreferences。 */
 object UiPrefs {
     private const val PREFS_NAME = "vipcrack_ui"
     private const val KEY_THEME_MODE = "theme_mode"
+    private const val KEY_BOTTOM_BAR_STYLE = "bottom_bar_style"
 
     fun load(context: Context): ThemeMode = ThemeMode.from(
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_THEME_MODE, null)
+        prefs(context).getString(KEY_THEME_MODE, null)
     )
 
     fun save(context: Context, mode: ThemeMode) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_THEME_MODE, mode.storageValue)
-            .apply()
+        prefs(context).edit().putString(KEY_THEME_MODE, mode.storageValue).apply()
     }
+
+    fun loadBottomBarStyle(context: Context): BottomBarStyle = BottomBarStyle.from(
+        prefs(context).getString(KEY_BOTTOM_BAR_STYLE, null)
+    )
+
+    fun saveBottomBarStyle(context: Context, style: BottomBarStyle) {
+        prefs(context).edit().putString(KEY_BOTTOM_BAR_STYLE, style.storageValue).apply()
+    }
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 }

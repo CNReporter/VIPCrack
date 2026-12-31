@@ -7,6 +7,23 @@
 `## [X.Y.Z] - YYYY-MM-DD` 小节，推送 `vX.Y.Z` tag 时 CI 会原样截取该小节作为
 GitHub Release 说明。
 
+## [1.2.1] - 2027-01-01
+
+### Added
+
+- 主页顶部新增多彩信息框 `InfoBanner`（模块名、版本、LSPosed 本地模块、已适配数量；`InfoBannerColors` 亮 / 暗两套配色，渐变底 + 光斑漂移 + 斜向微光 + 状态点呼吸，系统关闭动画时静态显示；唯一自绘例外文件）。
+- 设置页新增「更新」分组：`ItemButton` 检查并更新，匿名请求 GitHub 最新 Release，`YesNoDialog` 展示版本与更新日志，应用内下载并调起系统安装器（`FileProvider` + `REQUEST_INSTALL_PACKAGES`，未授权时跳转授权页后重试）。
+- 设置页「外观」新增底栏样式：悬浮（`FloatingBottomBar`）/ 经典（SaltUI 原生 `BottomBar` + `BottomBarItem`），偏好持久化、即时生效。
+
+### Changed
+
+- 主页与设置页移除左上标题栏，内容直接从状态栏安全区下方开始；主页移除「模块概览」卡片。
+- 适配软件版本统一为「适配版本 X.Y.Z」，版本号直接取自各适配器唯一版本常量；云挂卡补充 `TARGET_VERSION_NAME = "1.1.14"`。
+
+### Removed
+
+- 清理旧版本适配代码：NewHook 移除 `3.1.2` 及旧闸门 / 旧界面候选类名；OPPO 健康移除 `6.13.2` 及旧类名候选 `x1.d`、`store.p0`。
+
 ## [1.2.0] - 2027-01-01
 
 ### Added
