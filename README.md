@@ -1,6 +1,6 @@
 # VIPCrack
 
-[![Version](https://img.shields.io/badge/version-1.0.2-4B32C3.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.3-4B32C3.svg)](CHANGELOG.md)
 [![Android](https://img.shields.io/badge/Android-8.1%2B-3DDC84.svg)](https://developer.android.com/about/versions/oreo)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -17,7 +17,7 @@ VIPCrack 是一个基于 LSPosed / Xposed API 的 Android 本地模块，将多�
 | 应用名称 | VIPCrack |
 | 包名 | `com.fuck.vipcrack` |
 | 模块入口 | `com.fuck.vipcrack.VIPCrackEntry` |
-| 当前版本 | 1.0.2（versionCode 3） |
+| 当前版本 | 1.0.3（versionCode 4） |
 | 最低系统 | Android 8.1（API 27） |
 | 目标版本 | Android 15（API 35） |
 | 支持 ABI | `arm64-v8a` |
@@ -115,7 +115,7 @@ VIPCrack/
 | NDK | `28.2.13676358` |
 | CMake | `3.22.1` |
 
-请将 `JAVA_HOME` 指向 JDK 21，并设置 `ANDROID_HOME` 或 `ANDROID_SDK_ROOT`。也可以从 `local.properties.example` 复制生成 `local.properties` 并填写本机 SDK 路径；该文件不会提交到仓库。
+请将 `JAVA_HOME` 指向 JDK 21，并设置 `ANDROID_HOME` 或 `ANDROID_SDK_ROOT`。也可以从 `local.properties.example` 复制生成 `local.properties` 并填写本地 SDK 路径；该文件不会提交到仓库。
 
 ### 构建命令
 
