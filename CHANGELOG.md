@@ -7,6 +7,12 @@
 `## [X.Y.Z] - YYYY-MM-DD` 小节，推送 `vX.Y.Z` tag 时 CI 会原样截取该小节作为
 GitHub Release 说明。
 
+## [1.1.4] - 2027-01-01
+
+### Changed
+
+- 精简文档：移除 Issue、PR 与贡献流程相关说明，删除 Issue / PR 模板。
+
 ## [1.1.3] - 2027-01-01
 
 ### Fixed

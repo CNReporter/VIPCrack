@@ -1,6 +1,6 @@
-# 贡献指南
+# 开发指南
 
-欢迎提交新适配器、目标版本适配、Bug 修复与文档改进。项目只做客户端本地状态改写，作用域由模块清单静态声明，逻辑按适配器隔离。较大改动请先开 Issue 说明目标应用、版本范围与思路。
+本文说明项目定位、本地构建与发布规范。项目只做客户端本地状态改写，作用域由模块清单静态声明，逻辑按适配器隔离。
 
 ## 环境
 
@@ -15,14 +15,14 @@
 ./gradlew clean testDebugUnitTest lintRelease assembleRelease   # Windows 用 gradlew.bat
 ```
 
-提交 PR 前确认：
+提交前确认：
 
 1. 单测与 `lintRelease` 全部通过，无新增编译警告。
 2. 新增 Hook 在独立 `try/catch` 中安装，失败经 `HookLog.error` 记录，不影响其他 Hook 与目标应用启动。
 3. 目标版本或混淆名不匹配时安全跳过。
 4. 涉及作用域时，`scope.list`、`ScopePolicy`、`ScopePolicyTest`、`VIPCrackEntry.dispatch()` 同步更新，`module.prop` 保持 `staticScope=true`。
 5. 不引入无关第三方依赖（仅 Android Framework、`compileOnly` 的 libxposed API、测试用 JUnit 4）。
-6. 纯逻辑（状态映射、配置解析、字节重写）补充 JUnit 测试；设备端改动在 PR 中注明目标版本与验证结果。
+6. 纯逻辑（状态映射、配置解析、字节重写）补充 JUnit 测试；设备端改动在变更说明中注明目标版本与验证结果。
 7. 已升级版本并更新 README 与 `CHANGELOG.md`。
 
 ## 版本与更新日志规则
@@ -58,7 +58,7 @@
 ## 文档规范
 
 - 简体中文、规范 Markdown；术语统一：目标应用对应“适配器”，注入范围对应“作用域”，总入口称为“模块入口”。
-- 只描述项目自身的设计、使用、兼容性与贡献流程；不写本地路径、账号、Token 或与项目无关的背景。
+- 只描述项目自身的设计、使用与兼容性；不写本地路径、账号、Token 或与项目无关的背景。
 - 行为、配置、作用域或构建流程变化时，同步更新 README、相关文档与 `CHANGELOG.md`。
 
 ## 提交信息
@@ -71,7 +71,3 @@ fix(oppo): skip empty config files
 docs: simplify README and changelog
 release: bump version to X.Y.Z (versionCode N)
 ```
-
-## 报告问题
-
-使用 Issue 模板，附设备型号、Android 版本、ABI、LSPosed 版本、VIPCrack 版本与目标应用版本，以及 `adb logcat -s VIPCrack` 日志（云挂卡原生问题附 `YunGuaKaCrack`）。提交前对账号、设备标识脱敏。安全问题按 [SECURITY.md](SECURITY.md) 私下报告。

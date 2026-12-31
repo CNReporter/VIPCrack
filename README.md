@@ -1,6 +1,6 @@
 # VIPCrack
 
-[![Version](https://img.shields.io/badge/version-1.1.3-4B32C3.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1.4-4B32C3.svg)](CHANGELOG.md)
 [![Android](https://img.shields.io/badge/Android-8.1%2B-3DDC84.svg)](https://developer.android.com/about/versions/oreo)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -13,7 +13,7 @@
 | 项目 | 值 |
 | --- | --- |
 | 包名 / 入口 | `com.fuck.vipcrack` / `com.fuck.vipcrack.VIPCrackEntry` |
-| 当前版本 | 1.1.3（versionCode 11） |
+| 当前版本 | 1.1.4（versionCode 12） |
 | 系统 / ABI | Android 8.1+（API 27–35），仅 `arm64-v8a` |
 | 框架 | libxposed API 102，现代模块格式，`staticScope=true` |
 | 许可证 | [MIT](LICENSE) |
@@ -60,12 +60,12 @@
 Release 构建使用 `signing/` 中的项目统一发布密钥，本地与 CI 共用，详见 [signing/README.md](signing/README.md)。可用 `VIPCRACK_STORE_FILE`、`VIPCRACK_STORE_PASSWORD`、`VIPCRACK_KEY_ALIAS`、`VIPCRACK_KEY_PASSWORD` 环境变量覆盖默认配置。
 
 - 1.1.1 及更早版本使用 debug 签名，升级到 1.1.2+ 需先卸载旧版，再在 LSPosed 中重新启用并勾选目标。
-- [android-ci.yml](.github/workflows/android-ci.yml)：push 到 `main` 或 PR 时运行单测、lint 与 Release 构建。
+- [android-ci.yml](.github/workflows/android-ci.yml)：push 到 `main` 时运行单测、lint 与 Release 构建。
 - [release.yml](.github/workflows/release.yml)：推送 `vX.Y.Z` tag 时校验 tag 与 `versionName` 一致，从 [CHANGELOG.md](CHANGELOG.md) 提取该版本小节作为 Release 说明，运行测试、lint、构建，校验签名指纹后发布 `VIPCrack-vX.Y.Z.apk` 与 `SHA256SUMS.txt`。
 
 ```bash
-git tag -a v1.1.3 -m "VIPCrack v1.1.3"
-git push origin main v1.1.3
+git tag -a v1.1.4 -m "VIPCrack v1.1.4"
+git push origin main v1.1.4
 ```
 
 ## 安装与使用

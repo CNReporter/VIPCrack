@@ -10,7 +10,7 @@ VIPCrack 是本地运行的 LSPosed 模块，不含网络服务、遥测、账�
 
 请通过 GitHub 私密漏洞报告提交：<https://github.com/CNReporter/VIPCrack/security/advisories/new>
 
-请勿在公开 Issue、讨论或 PR 中披露可利用细节、账号信息、设备标识或完整日志。无法使用私密报告时，可先提交不含敏感细节的最小 Issue 说明影响范围。
+请勿公开披露可利用细节、账号信息、设备标识或完整日志。
 
 报告建议包含：VIPCrack 版本或 tag、设备型号、Android 版本、ABI、LSPosed 版本、受影响目标应用及版本、问题类型与复现步骤、脱敏后的 `VIPCrack` / `YunGuaKaCrack` 日志。修复发布前请保持细节私密。
 
@@ -25,4 +25,4 @@ VIPCrack 是本地运行的 LSPosed 模块，不含网络服务、遥测、账�
 - 所有能力均为客户端本地状态重写，不提供服务端权益，不修改远程接口，不绕过服务端校验。
 - 作用域由 `module.prop`（`staticScope=true`）与 `scope.list` 声明，入口 `ScopePolicy` 再校验；`staticScope` 不是管理器只读锁。
 - 模块不联网、不统计；日志仅输出到 Logcat 与 LSPosed 日志。
-- 提交日志、截图或 Issue 前请移除账号、设备标识、位置信息等敏感数据。
+- 分享日志或截图前请移除账号、设备标识、位置信息等敏感数据。
