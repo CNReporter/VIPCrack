@@ -4,8 +4,8 @@
 
 ## 环境
 
-- JDK 21（源码兼容级别 17）、Android SDK Platform 36、Build-Tools 36.0.0、NDK `28.2.13676358`、CMake `3.22.1`。
-- Gradle 使用仓库 Wrapper（9.5.0），AGP 9.3.1。
+- JDK 21（Java / Kotlin 编译目标 21）、Android SDK Platform 37.1（minor 1）、Build-Tools 37.0.0、NDK `28.2.13676358`、CMake `3.22.1`。
+- Gradle 使用仓库 Wrapper（9.5.0），AGP 9.3.1，Kotlin 2.4.20，Compose Multiplatform 1.13.0。
 - SDK 路径通过 `ANDROID_HOME` / `ANDROID_SDK_ROOT` 或本地 `local.properties`（已忽略）指定，不要提交。
 - 发布签名统一使用 `signing/`，不要提交其他 keystore 或 `key.properties`。
 
@@ -21,7 +21,7 @@
 2. 新增 Hook 在独立 `try/catch` 中安装，失败经 `HookLog.error` 记录，不影响其他 Hook 与目标应用启动。
 3. 目标版本或混淆名不匹配时安全跳过。
 4. 涉及作用域时，`scope.list`、`ScopePolicy`、`ScopePolicyTest`、`VIPCrackEntry.dispatch()` 同步更新，`module.prop` 保持 `staticScope=true`。
-5. 不引入无关第三方依赖（仅 Android Framework、`compileOnly` 的 libxposed API、测试用 JUnit 4）。
+5. 不引入无关第三方依赖（Android Framework、SaltUI 3.1.0 及其已内置的 Compose / Material 3 动态配色运行时、`compileOnly` 的 libxposed API、测试用 JUnit 4）。
 6. 纯逻辑（状态映射、配置解析、字节重写）补充 JUnit 测试；设备端改动在变更说明中注明目标版本与验证结果。
 7. 已升级版本并更新 README 与 `CHANGELOG.md`。
 8. 涉及 Hook 行为的改动已按 README“发版前真机检查”在设备上验证。
@@ -49,7 +49,8 @@
 
 ## 代码规范
 
-- Java 17 语法，4 空格缩进，UTF-8，LF。
+- Kotlin / Java 21 语法，4 空格缩进，UTF-8，LF。
+- 界面只使用 SaltUI 3.1.0 原生组件与主题 token：配色经 `SystemColors.kt` 的 `SaltDynamicColors` 直接取系统动态色（Android 12+，低版本回退 SaltUI 默认配色）；除 `InfoBanner.kt` 外不自绘、不写颜色字面量，经典底栏的参考色值集中在 `ClassicBottomBarColors`。
 - 适配器独立成类并暴露 `install(...)`；入口只做校验与分发。
 - 每个适配器在类顶部声明 `TARGET_VERSION_*` 适配基准，并在 `install` 开头调用 `TargetVersion.check(...)`；版本不符只告警不跳过。
 - Hook 统一使用 `core/compat` 与真实反射对象，不引入 legacy Xposed API。

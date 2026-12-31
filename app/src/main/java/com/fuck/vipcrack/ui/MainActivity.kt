@@ -6,8 +6,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -16,12 +16,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
-import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -31,8 +28,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -52,8 +47,6 @@ import com.moriafly.salt.ui.bar.FloatingBottomBar
 import com.moriafly.salt.ui.bar.FloatingBottomBarItem
 import com.moriafly.salt.ui.ext.edgeToEdge
 import com.moriafly.salt.ui.ext.safeMainIgnoringVisibility
-import com.moriafly.salt.ui.material.GlassEffect
-import com.moriafly.salt.ui.material.glass
 import com.moriafly.salt.ui.material.glassSource
 import com.moriafly.salt.ui.material.rememberGlassSource
 import com.moriafly.salt.ui.screen.BasicScreenDefaults
@@ -90,7 +83,10 @@ private fun VipCrackRoot() {
         ThemeMode.DARK -> true
     }
 
-    SaltTheme(configs = SaltConfigs.default(isDarkTheme = dark)) {
+    val systemColors = rememberSystemColors(context)
+    val configs = remember(dark) { SaltConfigs.default(isDarkTheme = dark) }
+    val classicBarColors = remember(systemColors) { ClassicBottomBarColors.colors(systemColors) }
+    SaltTheme(configs = configs, dynamicColors = systemColors) {
         val view = LocalView.current
         val background = SaltTheme.colors.background
         SideEffect {
@@ -171,40 +167,17 @@ private fun VipCrackRoot() {
                     }
                 }
             } else {
-                // 经典底栏：SaltUI 原生 BottomBar 叠在玻璃模糊之上，只有模糊与柔和投影，没有分界线。
-                // 玻璃层四周外扩 1dp 再由外层裁剪，遮掉玻璃自带的 1dp 边缘高亮线。
-                val classicShape = RoundedCornerShape(0.dp)
-                val classicHeight = bottomBarHeight + bottomBarInsets.calculateBottomPadding()
-                BoxWithConstraints(
+                val barBackground = ClassicBottomBarColors.background(dark)
+                val barDivider = ClassicBottomBarColors.divider(dark)
+                Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .height(classicHeight)
-                        .shadow(elevation = 8.dp, shape = classicShape, clip = false)
-                        .clip(classicShape)
+                        .background(barBackground)
+                        .navigationBarsPadding()
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .requiredSize(
-                                width = maxWidth + 2.dp,
-                                height = maxHeight + 2.dp
-                            )
-                            .offset(x = (-1).dp, y = (-1).dp)
-                            .glass(
-                                source = glassSource,
-                                shape = classicShape,
-                                effect = GlassEffect.Blur
-                            )
-                    )
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .navigationBarsPadding()
-                    ) {
-                        BottomBar(
-                            backgroundColor = SaltTheme.colors.background.copy(alpha = 0f)
-                        ) {
+                    SaltTheme(configs = configs, dynamicColors = classicBarColors) {
+                        BottomBar(backgroundColor = barBackground) {
                             AppTab.entries.forEach { destination ->
                                 BottomBarItem(
                                     state = tab == destination,
@@ -215,6 +188,13 @@ private fun VipCrackRoot() {
                             }
                         }
                     }
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(barDivider)
+                    )
                 }
             }
         }

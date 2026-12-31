@@ -38,8 +38,8 @@ android {
         applicationId = 'com.fuck.vipcrack'
         minSdk = 27
         targetSdk = 35
-        versionCode = 25
-        versionName = '1.2.3'
+        versionCode = 26
+        versionName = '1.2.4'
 
         ndk {
             // The YunGuaKa inline hook and its offsets are arm64-only.
@@ -123,6 +123,8 @@ dependencies {
     implementation 'org.jetbrains.compose.runtime:runtime:1.13.0'
     implementation 'org.jetbrains.compose.foundation:foundation:1.13.0'
     implementation 'org.jetbrains.compose.ui:ui:1.13.0'
+    // Material 3 dynamic color scheme (already bundled by SaltUI); used only to read system colors.
+    implementation 'org.jetbrains.compose.material3:material3:1.13.0'
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'io.github.libxposed:api:102.0.0'

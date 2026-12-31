@@ -1,8 +1,8 @@
 /*
  * 自绘例外说明：本文件是本次唯一允许自绘的文件（主页顶部多彩信息框）。
  * Canvas / drawBehind / graphicsLayer / Brush 渐变 / RoundedCornerShape / 颜色字面量
- * 仅允许出现在本文件内；所有色值集中在 InfoBannerColors 中（亮色 / 暗色各一套），
- * 其余 UI 文件不得出现色值字面量与自绘代码。
+ * 仅允许出现在本文件内；所有色值集中在 InfoBannerColors 中（亮色 / 暗色各一套）。
+ * 其余 UI 文件不得出现自绘代码；唯一的固定色值是 SystemColors.kt 中经典底栏的参考色值。
  */
 
 @file:OptIn(com.moriafly.salt.ui.UnstableSaltUiApi::class)
