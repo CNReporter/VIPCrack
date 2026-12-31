@@ -28,8 +28,8 @@ public final class AppShareHook {
     public static final String PACKAGE = TargetPackages.APPSHARE;
 
     /** Target build this adapter was verified against. */
-    static final String TARGET_VERSION_NAME = "6.0.1.beta.1";
-    static final long TARGET_VERSION_CODE = 426;
+    public static final String TARGET_VERSION_NAME = "6.0.1.beta.1";
+    public static final long TARGET_VERSION_CODE = 426;
 
     private static final String SCOPE = "AppShare";
 

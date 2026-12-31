@@ -26,16 +26,15 @@ import java.lang.reflect.Modifier;
  * card UI is updated there. Other apps that embed NewHook are deliberately not
  * scope targets and are never patched by this adapter.</p>
  *
- * <p>Runtime class names are the original obfuscated DEX names. The obfuscator
- * renames classes between releases, so every hook accepts both generations and
- * is installed only on the class that actually exists.</p>
+ * <p>Runtime class names are the original obfuscated DEX names of the verified
+ * 3.1.8 build.</p>
  */
 public final class NewHookPatcher {
 
     public static final String MODULE_PACKAGE = TargetPackages.NEWHOOK;
 
-    /** Target builds this adapter was verified against. */
-    static final String[] TARGET_VERSION_NAMES = {"3.1.8", "3.1.2"};
+    /** Target build this adapter was verified against. */
+    public static final String TARGET_VERSION_NAME = "3.1.8";
 
     private static final String SCOPE = "NewHook";
 
@@ -56,7 +55,7 @@ public final class NewHookPatcher {
         if (!MODULE_PACKAGE.equals(packageName)) {
             return;
         }
-        TargetVersion.check(SCOPE, packageName, -1, TARGET_VERSION_NAMES);
+        TargetVersion.check(SCOPE, packageName, -1, TARGET_VERSION_NAME);
         HookLog.info(SCOPE, "========== load package=" + packageName
                 + " process=" + loadPackageParam.processName
                 + " classLoader=" + loadPackageParam.classLoader);
@@ -127,20 +126,12 @@ public final class NewHookPatcher {
             }
         }
 
-        for (String gateName : new String[]{"oOo0OoO", "oOo0Ooo"}) {
-            Class<?> gate = Reflect.findClass(classLoader, gateName);
-            HookLog.info(SCOPE, "[" + packageName + "] " + gateName + " -> " + Reflect.describe(gate));
-            if (gate == null) {
-                continue;
-            }
-            // 3.1.8 keeps the old name around as a decoy without any gate
-            // methods; do not try to hook it.
-            if (!Reflect.hasDeclaredMethod(gate, "isVip")
-                    || !Reflect.hasDeclaredMethod(gate, "isLifeTimeVip")) {
-                HookLog.info(SCOPE, "[" + packageName + "] " + gateName
-                    + " is not the authorization gate, skipped");
-                continue;
-            }
+        final String gateName = "oOo0OoO";
+        Class<?> gate = Reflect.findClass(classLoader, gateName);
+        HookLog.info(SCOPE, "[" + packageName + "] " + gateName + " -> " + Reflect.describe(gate));
+        if (gate != null
+                && Reflect.hasDeclaredMethod(gate, "isVip")
+                && Reflect.hasDeclaredMethod(gate, "isLifeTimeVip")) {
             hookBoolConstant(gate, "isVip", Boolean.FALSE, packageName);
             hookBoolConstant(gate, "isLifeTimeVip", Boolean.FALSE, packageName);
             try {
@@ -238,27 +229,22 @@ public final class NewHookPatcher {
     // ------------------------------------------------------------------
 
     private static void installMineUi(ClassLoader classLoader) {
+        final String candidate = "oO0000o";
+        Class<?> type = Reflect.findClass(classLoader, candidate);
+        HookLog.info(SCOPE, "UI candidate " + candidate + " -> " + Reflect.describe(type));
         Class<?> runnableClass = null;
-        for (String candidate : new String[]{"oO0000o", "oO0000O"}) {
-            Class<?> type = Reflect.findClass(classLoader, candidate);
-            HookLog.info(SCOPE, "UI candidate " + candidate + " -> " + Reflect.describe(type));
-            if (type == null) {
-                continue;
-            }
+        if (type != null) {
             try {
-                // 3.1.8 still has a class named oO0000O, but it is now an
-                // OnClickListener. Only the class carrying run()V is the card updater.
+                // Only the class carrying an instance run()V is the card updater.
                 Method run = type.getDeclaredMethod("run");
-                if (Modifier.isStatic(run.getModifiers())
-                        || run.getReturnType() != void.class
-                        || run.getParameterTypes().length != 0) {
-                    continue;
+                if (!Modifier.isStatic(run.getModifiers())
+                        && run.getReturnType() == void.class
+                        && run.getParameterTypes().length == 0) {
+                    runnableClass = type;
                 }
             } catch (Throwable notIt) {
-                continue;
+                // Not the card updater.
             }
-            runnableClass = type;
-            break;
         }
         if (runnableClass == null) {
             HookLog.info(SCOPE, "UI runnable NOT FOUND");

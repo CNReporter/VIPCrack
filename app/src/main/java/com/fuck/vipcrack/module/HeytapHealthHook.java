@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * OPPO Health (com.heytap.health) watch-face store local unlock.
  *
- * <p>Target: OPPO Health 6.13.2. The native detail/install flow is:
+ * <p>Target: OPPO Health 6.14.4. The native detail/install flow is:
  * StoreDetailActivity -> z.W() -> n.accept() -> mj0.f.b(uniqueId, false) ->
  * installer.core.q.n(). The paid/free state travels through the beans below
  * before it is sent to the watch as Proto$WfPayInfo, where 2 means free.</p>
@@ -45,8 +45,8 @@ public final class HeytapHealthHook {
 
     public static final String PACKAGE = TargetPackages.HEYTAP_HEALTH;
 
-    /** Target builds this adapter was verified against (newest first). */
-    static final String[] TARGET_VERSION_NAMES = {"6.14.4_b0ae967_261228", "6.13.2"};
+    /** Target build this adapter was verified against. */
+    public static final String TARGET_VERSION_NAME = "6.14.4_b0ae967_261228";
 
     private static final String SCOPE = "HeytapHealth";
     private static final int PAY_STATUS_FREE = 2;
@@ -63,13 +63,11 @@ public final class HeytapHealthHook {
     private static final String DEVICE_CFG_NAME = "heytap_fuck_cfg.txt";
     private static final String DEVICE_CFG_EXTERNAL =
             "/sdcard/Android/data/com.heytap.health/files/" + DEVICE_CFG_NAME;
-    // Obfuscated class names differ between OPPO Health releases; every
-    // candidate is tried in order and matched by method signature.
-    private static final String[] HEADER_CLASS_CANDIDATES = {"l71.a", "x1.d"};
-    private static final String[] DEVICE_INFO_CLASS_CANDIDATES = {
-            "com.heytap.health.watchface.business.store.n0",
-            "com.heytap.health.watchface.business.store.p0"
-    };
+    // Obfuscated class names of the verified 6.14.4 build; hooks are matched by
+    // method signature inside these classes.
+    private static final String HEADER_CLASS_NAME = "l71.a";
+    private static final String DEVICE_INFO_CLASS_NAME =
+            "com.heytap.health.watchface.business.store.n0";
     private static final String[] PROTO_FIELDS = {
             "Model", "DeviceCategory", "ScreenTypeValue", "ScreenType", "ScreenHeight", "ScreenWidth",
             "Sku", "SkuId", "FirmwareVersion", "DeviceAppVersion", "DeviceName", "ProductId",
@@ -83,7 +81,7 @@ public final class HeytapHealthHook {
     }
 
     public static void install(LoadPackageParam loadPackageParam) {
-        TargetVersion.check(SCOPE, loadPackageParam.packageName, -1, TARGET_VERSION_NAMES);
+        TargetVersion.check(SCOPE, loadPackageParam.packageName, -1, TARGET_VERSION_NAME);
         HookLog.info(SCOPE, "loading into " + loadPackageParam.packageName
                 + " process=" + loadPackageParam.processName);
         ClassLoader classLoader = loadPackageParam.classLoader;
@@ -194,11 +192,8 @@ public final class HeytapHealthHook {
         final String key = "storeHeaders";
         try {
             Method target = null;
-            for (String className : HEADER_CLASS_CANDIDATES) {
-                Class<?> type = Reflect.findClass(classLoader, className);
-                if (type == null) {
-                    continue;
-                }
+            Class<?> type = Reflect.findClass(classLoader, HEADER_CLASS_NAME);
+            if (type != null) {
                 for (Method method : type.getDeclaredMethods()) {
                     Class<?>[] parameters = method.getParameterTypes();
                     if (method.getReturnType() == TreeMap.class
@@ -207,9 +202,6 @@ public final class HeytapHealthHook {
                         target = method;
                         break;
                     }
-                }
-                if (target != null) {
-                    break;
                 }
             }
             if (target == null) {
@@ -321,11 +313,8 @@ public final class HeytapHealthHook {
         final String key = "deviceInfo";
         try {
             Method target = null;
-            for (String className : DEVICE_INFO_CLASS_CANDIDATES) {
-                Class<?> type = Reflect.findClass(classLoader, className);
-                if (type == null) {
-                    continue;
-                }
+            Class<?> type = Reflect.findClass(classLoader, DEVICE_INFO_CLASS_NAME);
+            if (type != null) {
                 for (Method method : type.getDeclaredMethods()) {
                     Class<?> returnType = method.getReturnType();
                     if ("a".equals(method.getName()) && method.getParameterTypes().length == 1
@@ -333,9 +322,6 @@ public final class HeytapHealthHook {
                         target = method;
                         break;
                     }
-                }
-                if (target != null) {
-                    break;
                 }
             }
             if (target == null) {

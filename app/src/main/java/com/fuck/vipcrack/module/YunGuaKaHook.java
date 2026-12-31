@@ -20,6 +20,9 @@ public final class YunGuaKaHook {
 
     public static final String PACKAGE = TargetPackages.YUNGUAKA;
 
+    /** Target build this adapter was verified against. */
+    public static final String TARGET_VERSION_NAME = "1.1.14";
+
     private static final String SCOPE = "YunGuaKa";
     private static final String NATIVE_LIBRARY = "yunguakacrack";
 
@@ -27,8 +30,7 @@ public final class YunGuaKaHook {
     }
 
     public static void install(LoadPackageParam loadPackageParam) {
-        // No fixed app-version baseline: the native library checks libapp.so itself.
-        TargetVersion.check(SCOPE, loadPackageParam.packageName, -1);
+        TargetVersion.check(SCOPE, loadPackageParam.packageName, -1, TARGET_VERSION_NAME);
         try {
             // LSPosed resolves the module APK's native library directory for the
             // module class loader. Only arm64-v8a is packaged.
