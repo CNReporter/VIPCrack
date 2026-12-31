@@ -3,6 +3,16 @@
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 风格，版本号使用
 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [1.0.2] - 2026-12-31
+
+### Changed
+
+- 重写 README：聚焦项目自身的模块架构、内置适配器、作用域、构建流程与使用方式，
+  移除与本机环境相关的特殊说明，并明确当前适配器清单可随项目演进持续扩展。
+- 新增“新增适配器”扩展指南，说明新增目标应用时的适配器实现、作用域注册、入口分发、
+  原生代码约束、测试与版本发布要求。
+- 清理 1.0.0 变更记录中与本机安装环境相关的命名说明，使文档聚焦模块自身设计。
+
 ## [1.0.1] - 2026-12-31
 
 ### Changed
@@ -18,8 +28,8 @@
 
 - 新增统一 LSPosed 模块 **VIPCrack**（包名 `com.fuck.vipcrack`，入口
   `com.fuck.vipcrack.VIPCrackEntry`）。
-- 为区分设备上已有的 HookVip，工程、应用标签、入口类与日志 tag 统一命名为
-  `VIPCrack`，使用独立包名 `com.fuck.vipcrack`，不会覆盖旧包名的安装。
+- 工程、应用标签、入口类与日志 tag 统一命名为 `VIPCrack`，使用独立包名
+  `com.fuck.vipcrack`。
 - 合并 **云挂卡** 本地积分显示 Hook：入口模块负责加载 `libyunguakacrack.so`，
   原生层校验 `libapp.so + 0x65a84c` 并安装 arm64 内联 trampoline。
 - 合并 **AppShare** 本地会员模块：MMKV 状态、会员描述、序列化用户、广告冷却、
